@@ -1,31 +1,39 @@
 # Báo cáo Tuâ ̀n X 
-**Tuần:** X (DD/MM/YYYY - DD/MM/YYYY)   
-**Nhóm:** [Tên/Sô ́ nhóm]   
-**Đề tài:** [Mã] - [Tên đê ̀ tài]   
-**Nhóm trưởng:** [Họ tên] - [MSSV] --- 
+**Tuần:** 1 (02/03/2026 - 08/03/2026)
+**Nhóm:** 2
+**Đề tài:** 1 - Hệ Thống Quản Lý Thư Viện  
+**Nhóm trưởng:** Lê Minh Khôi - 2351050084 --- 
 ## 1. Công việc đã hoàn thành 
 | Thành viên | MSSV | Công việc | Link Commit/PR | 
 |------------|------|-----------|----------------| 
-| Nguyê ̃n Văn A | 123456 | Thiê ́t kê ́ database | [abc123](link) | 
-| Trâ ̀n Thị B | 123457 | API User Service | [def456](link) | 
-| Lê Văn C | 123458 | Frontend Login | [ghi789](link) | 
-| Phạm Văn D | 123459 | Docker setup | [jkl012](link) |
-| Hạng mục | Trạng thái | % | 
-|----------|------------|---| 
-| Phân tích yêu câ ̀u | Done | 100% | 
-| Thiê ́t kê ́ kiê ́n trúc | Done | 100% | 
-| Backend API | Đang làm | 50% | 
-| Frontend UI | Đang làm | 30% | 
-| Docker | Chưa bắt đâ ̀u | 0% | 
-| Testing | Chưa bắt đâ ̀u | 0% | 
-**Tô ̉ng tiến độ: ___%** --- 
-## 3. Kê ́ hoạch tuâ ̀n tới 
-| Thành viên | Công việc dự kiê ́n | 
-|------------|-------------------| 
-| Nguyê ̃n Văn A | Hoàn thành Order Service | 
-| Trâ ̀n Thị B | API Product Service | 
-| Lê Văn C | Frontend Dashboard | 
-| Phạm Văn D | Docker Compose | --- 
-## 4. Khó khăn / Câ ̀n hô ̃ trợ- [ ] [Mô tả khó khăn nê ́u có] - [ ] [Câu hỏi câ ̀n GV giải đáp nê ́u có] --- 
-*Ngày nộp: DD/MM/YYYY*   
-*Xác nhận của Nhóm trưởng: [Họ tên]*
+| Lê Minh Khôi  | 123456 | Thiê ́t kê ́ database | [abc123](link) | 
+| Hà Nguyễn Minh Thư | 123457 | API User Service | [def456](link) | 
+| Nguyễn Đặng Ngọc Chi | 123458 | Frontend Login | [ghi789](link) | 
+| Phạm Ngọc Mỹ   | 123459 | Docker setup | [jkl012](link) |
+
+
+## 2. Tiến độ tổng thể
+| Hạng mục | Trạng thái | % |
+|----------|------------|---|
+| Phân tích yêu cầu | Đang làm | 60% |
+| Thiết kế kiến trúc | Chưa bắt đầu | 0% |
+| Backend API | Chưa bắt đầu | 0% |
+| Frontend UI | Chưa bắt đầu | 0% |
+| Docker | Chưa bắt đầu | 0% |
+| Testing | Chưa bắt đầu | 0% |
+
+**Tổng tiến độ: 60%**
+
+## 3. Kế hoạch tuần tới
+| Thành viên | Công việc dự kiến |
+|------------|-------------------|
+| Phạm Ngọc Mỹ  | # |
+| Nguyễn Đặng Ngọc Chi | Thiết kế dữ liệu test, viết test docs |
+| Hà Nguyễn Minh Thư | Thiết kế wireframes UI, test strategy |
+| Lê Minh Khôi | Thiết kế DB, viết docs database design |
+
+## 4. Khó khăn / Cần hỗ trợ
+- 
+
+*Ngày nộp: 08/03/2026*   
+*Xác nhận của Nhóm trưởng: Lê Minh Khôi*
