@@ -1,2 +1,3 @@
-# library-management-system
-Hệ thống quản lý thư viện
+# SOFTWARE REQUIREMENTS SPECIFICATION
+## library-management-system
+
