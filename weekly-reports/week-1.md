@@ -9,7 +9,7 @@
 | Lê Minh Khôi  | 2351050084 |Hoàn thiện ERD CSDL cho hệ thống (database design)<br>Phân công việc cho nhóm<br> Định hướng kế hoạch tương lai cho nhóm| [7854bb8](https://github.com/minkhoi311/library-management-system/commit/7854bb80594eb1ab433b6d6f80ccf1ef3544cf07) | 
 | Hà Nguyễn Minh Thư | 2351050175 | Định hình các chức năng hệ thống trong requirements | [dc0ae22](https://github.com/minkhoi311/library-management-system/commit/dc0ae226bfeba1b15aabff1ec3c094236adb4c9f) | 
 | Nguyễn Đặng Ngọc Chi | 2251010013 | Viết đề xuất đề tài cho nhóm | [e642447](https://github.com/minkhoi311/library-management-system/commit/e642447b4d0c0e03202a76f3abde7ac0d8178a4d) | 
-| Phạm Ngọc Mỹ   | 1954052059 | Hiện thực các thông tin về mặt lý thuyết cho hệ thống |  |
+| Phạm Ngọc Mỹ   | 1954052059 | Hiện thực các thông tin về mặt lý thuyết cho hệ thống | [7851b00](https://github.com/minkhoi311/library-management-system/commit/7851b0072092206e910b4a68a8bbcd66643fd496) |
 
 
 ## 2. Tiến độ tổng thể

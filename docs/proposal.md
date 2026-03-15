@@ -22,13 +22,14 @@
 - Xử lý hàng chờ đặt trước
 
 ### Quản trị viên (3 tính năng) 
-- Quản lý danh mục sách và tình trạng kho
-- Quản lý thông tin tác giả, nhà xuất bản
-- Cấu hình quy định về số ngày mượn và đơn giá phí phạt
+- Quản lý danh mục sách và tình trạng kho, thông tin tác giả, nhà xuất bản
+- Cấu hình quy định (số ngày mượn, phí phạt)
+- Báo cáo và thống kê
+
 
 ## 4. Công Nghệ Sử Dụng
-- **Backend:** Python
-- **Database:** Cloud Firestore
+- **Backend:** Python Django
+- **Database:** MySQL
 - **Frontend:** ReactJS
 - **Testing:** Pytest (Backend), Jest/Vitest (Frontend), Google Sheets(Manual Test), Postman (API Automation Test)
 
