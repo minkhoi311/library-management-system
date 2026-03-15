@@ -109,3 +109,14 @@ Hệ thống quản lý thư viện bao gồm 10 thực thể dữ liệu chính
 | `reason` | VARCHAR(255) | | Lý do phạt (Ví dụ: Trễ hạn 3 ngày) |
 | `created_at` | DATETIME | Default CURRENT_TIMESTAMP| Ngày tạo phiếu phạt |
 | `status` | VARCHAR(20) | Not Null | Trạng thái (`UNPAID`, `PAID`) |
+
+### 10. Bảng `BORROWRULES` (Quy định mượn)
+
+| Tên thuộc tính | Kiểu dữ liệu | Ràng buộc (Constraints) | Mô tả |
+| :--- | :--- | :--- | :--- |
+| `rule_id` | INT | PK, Auto Increment | Mã quy định |
+| `admin_id` | INT | FK, Unique | Tham chiếu `ADMIN` (Mối quan hệ 1-1) |
+| `max_borrow_days` | INT | Not Null | Số ngày tối đa được mượn sách |
+| `fine_per_day` |DECIMAL(10,2) | | Tiền phạt mỗi ngày nếu trả trễ |
+| `max_renew_times` | INT | Not Null | Số lần tối đa được gia hạn sách |
+| `max_renew_days` | INT | Not Null | Số ngày tối đa cho mỗi lần gia hạn |
