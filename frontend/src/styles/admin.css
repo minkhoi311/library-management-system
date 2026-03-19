@@ -1,0 +1,148 @@
+/* src/styles/admin.css */
+
+/* --- Reset & Chung --- */
+#root {
+    width: 1220px;
+}
+
+* { box-sizing: border-box; }
+body {
+    margin: 0;
+    font-family: sans-serif;
+    background-color: #f0f4f8;
+  }
+
+.dashboard-layout {
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+    width: 100%;
+}
+
+/* --- Header --- */
+.header {
+    background-color: white;
+    padding: 15px 30px;
+    border: 5px solid #dbeaf9;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.logo {
+    font-family: 'Noto Serif', serif;
+    text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+    color: #003399;
+    margin: 0;
+    font-size: 30px;
+    font-weight: bold;
+ }
+.user-info {
+    display: flex;
+    align-items: center;
+    font-weight: bold;
+ }
+.logout-btn {
+    background: none;
+    border: none;
+    font-size: 20px;
+    cursor: pointer;
+    color: #999999
+}
+
+/* --- Thân (Sidebar + Content) --- */
+.body-container {
+    display: flex;
+    flex: 1; /* Chiếm hết chiều cao còn lại */
+}
+
+/* --- Sidebar --- */
+.sidebar {
+    background-color: #dbeaf9;
+    border-right: 2px solid #ddd;
+    padding: 20px 10px;
+    font-family: 'Saira', sans-serif;
+}
+
+.sidebar ul {
+    font-size: 15px;
+    text-align: left;
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+.sidebar-item {
+    padding: 10px 0 0;
+    cursor: pointer;
+    color: #333;
+    font-weight: bold
+}
+
+.sub-menu {
+  list-style: none;
+  padding-left: 20px;
+}
+
+.sub-menu li {
+    padding-top: 8px;
+    cursor: pointer;
+    color: #555;
+    padding-left: 30px;
+}
+.sidebar-item::after {
+  content: "";
+  display: block;
+  height: 0.6px;
+  background: #fff;          /* màu trắng */
+  box-shadow: 0 2px 4px rgba(0,0,0,0.1); /* đổ bóng nhẹ */
+  margin-top: 8px;
+}
+.sidebar-item:hover {
+  background:  #6699FF; /* nền sáng hơn */
+  color: white;           /* chữ đậm hơn */
+}
+.sub-menu li:hover {
+  background: #6699FF; /* nền sáng hơn */
+  color: white;           /* chữ đậm hơn */
+}
+.active-link {
+  background-color: #007bff;
+  color: white !important;
+  font-weight: bold;
+}
+
+a {
+  text-decoration: none;   /* bỏ gạch chân */
+  color: #333;             /* đổi màu chữ */
+  padding: 8px 12px;
+  border-radius: 6px;
+  display: inline-block;
+}
+
+a:hover {
+  background: #6699FF;
+  color: white;
+}
+
+
+.footer {
+  background: #6699FF;
+  color: #000077;
+  text-align: center;
+  padding: 10px;
+  width: 100%;
+}
+
+.container{
+  margin: auto;
+  color: #000077;
+}
+
+/* --- Khu vực Content --- */
+.content-area {
+    flex: 1; /* Chiếm hết chiều rộng còn lại */
+    padding: 30px;
+}
+
+
+
