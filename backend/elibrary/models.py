@@ -113,3 +113,20 @@ class FineReceipt(models.Model):
 
     def __str__(self):
         return f"Fine {self.fine_id} - {self.amount} ({self.status})"
+
+class BorrowRule(models.Model):
+    rule_id = models.AutoField(primary_key=True)
+    admin = models.OneToOneField(
+        settings.AUTH_USER_MODEL,  # tham chiếu tới bảng Admin/User
+        on_delete=models.CASCADE,
+        unique=True
+    )
+    max_borrow_days = models.IntegerField(null=False)
+    fine_per_day = models.DecimalField(max_digits=10, decimal_places=2)
+    max_renew_times = models.IntegerField(null=False)
+    max_renew_days = models.IntegerField(null=False)
+
+    def __str__(self):
+        return f"BorrowRule #{self.rule_id} - Admin {self.admin.username}"
+
+
