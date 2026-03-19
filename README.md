@@ -19,11 +19,14 @@ Hệ thống được thiết kế theo kiến trúc Client–Server phân tán.
 ### Chạy Backend 
 
 ### Chạy Frontend (nếu dùng React) 
-cd frontend 
-npm install 
-npm start 
+#1. Cài Node.js# (phiên bản LTS, ví dụ 18 hoặc 20)
+   https://nodejs.org
+#2. Cài dependencies và run#
+   cd frontend
+   npm install 
+   npm start (hoặc npm run dev nếu dùng Vite)
 ### Truy cập
-- Frontend: http://localhost:3000 
+- Frontend: http://localhost:3000 (hoặc http://localhost:5173 nếu dùng Vite)
 - Backend API: http://localhost:8080 
 ## Demo 
 [Link video demo hoặc screenshots] 
