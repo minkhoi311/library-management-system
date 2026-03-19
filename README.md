@@ -11,8 +11,8 @@ Hệ thống được thiết kế theo kiến trúc Client–Server phân tán.
 | 2251010013 | Nguyễn Đặng Ngọc Chi   | QA/Tester                              |
 | 1954052059 | Phạm Ngọc Mỹ           | Developer Backend                      |
 ## Công nghệ sử dụng
- - Backend: Python Django, Javascripts
- - Frontend: React Native
+ - Backend: Python Django
+ - Frontend: React JS + Vite
  - Database: MySql
 ## Cài đặt và chạy 
 ### Yêu cầu- Python - 3.10 +
