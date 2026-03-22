@@ -1,0 +1,84 @@
+.reader-layout-container {
+    background-color: #f4f6f9;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+.reader-body-wrapper {
+    display: flex;
+    flex: 1;
+}
+
+/* Sidebar bên trái */
+.reader-sidebar {
+    width: 280px;
+    min-width: 280px;
+    background-color: #ffffff;
+    border-right: 1px solid #dee2e6;
+    padding-top: 10px;
+}
+
+/* FIX: Xóa padding/margin mặc định của trình duyệt để ngay hàng */
+.reader-menu-list {
+    list-style: none;
+    padding: 0 !important;
+    margin: 0 !important;
+    width: 100%;
+}
+
+.reader-menu-item {
+    display: flex;
+    align-items: center;
+    padding: 15px 25px;
+    cursor: pointer;
+    font-weight: 500;
+    color: #495057;
+    transition: all 0.2s;
+    border-left: 4px solid transparent;
+    border-bottom: 1px solid #f8f9fa;
+}
+
+/* Icon cố định độ rộng để chữ phía sau thẳng hàng */
+.menu-icon {
+    display: inline-block;
+    width: 30px;
+    font-size: 18px;
+}
+
+.reader-menu-item:hover {
+    background-color: #f8f9fa;
+    color: #007bff;
+}
+
+.reader-menu-item.active {
+    background-color: #e7f1ff;
+    color: #007bff;
+    border-left: 4px solid #007bff;
+    font-weight: bold;
+}
+
+/* Nội dung bên phải */
+.reader-main-content {
+    flex: 1;
+    padding: 25px;
+    overflow-y: auto;
+}
+
+.reader-card-custom {
+    border: none;
+    border-radius: 12px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+    background: white;
+    min-height: 80vh;
+}
+
+/* Hiệu ứng chuyển tab mượt */
+.fade-in {
+    animation: fadeIn 0.3s ease-in;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(5px); }
+    to { opacity: 1; transform: translateY(0); }
+}

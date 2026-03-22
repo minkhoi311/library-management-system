@@ -1,17 +1,18 @@
 import Header from '../components/header';
 import Sidebar from '../components/sidebar';
 import Footer from "../components/footer";
-import { Outlet, useLocation } from "react-router-dom";
+import { Outlet, useLocation, useNavigate } from "react-router-dom";
 
 import hocTap1 from "../assets/Hoc-tap.jpg";
 import hocTap2 from "../assets/Hoc-tap-4.jpg";
 import hocTap3 from "../assets/Hoc-tap-5.jpg";
 
 import '../styles/admin.css';
-
+import '../styles/reader.css';
 export default function AdminPage() {
 
   const location = useLocation();
+  const navigate = useNavigate();
 
   return (
     <div className="dashboard-layout">
@@ -21,6 +22,21 @@ export default function AdminPage() {
         <Sidebar />
 
         <div className="content-area">
+          <div className="mode-tabs-container">
+            <div 
+              className={`mode-tab ${location.pathname.includes('/admin') ? 'active' : ''}`}
+              onClick={() => navigate('/admin')}
+            >
+              QUẢN TRỊ VIÊN
+            </div>
+            <div 
+              className={`mode-tab ${location.pathname === '/reader' ? 'active' : ''}`}
+              onClick={() => navigate('/reader')}
+              style={{ cursor: 'pointer' }}
+            >
+              ĐỘC GIẢ
+            </div>
+          </div>
 
           {location.pathname === "/admin" && (
             <div id="demo" className="carousel slide" data-bs-ride="carousel">

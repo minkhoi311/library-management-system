@@ -1,10 +1,16 @@
+import { useNavigate } from "react-router-dom";
+
 export default function Header() {
+  const navigate = useNavigate();
+
   return (
     <div className="header">
-      <h1 className="logo">THƯ VIỆN XYZ</h1>
+      <h1 className="logo" onClick={() => navigate("/admin")} style={{cursor: 'pointer'}}>
+        THƯ VIỆN XYZ
+      </h1>
       <div className="user-info">
-        <span>Admin</span>
-        <button className="logout-btn">➜]</button> {/* Bạn có thể dùng icon ở đây */}
+        <span className="me-2">Admin</span>
+        <button className="logout-btn" onClick={() => navigate("/login")}>➜]</button>
       </div>
     </div>
   );

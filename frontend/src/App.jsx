@@ -8,6 +8,7 @@ import AdminPage from './pages/admin';
 import CategoryPage from './pages/categories';
 import ReturnPage from './pages/return';
 import BorrowPage from './pages/borrow';
+import ReaderPage from './pages/ReaderPage';
 
 function App() {
   return (
@@ -16,14 +17,13 @@ function App() {
 
         <Route path="/" element={<Navigate to="/login" />} />
         <Route path="/login" element={<LoginPage />} />
-
         {/* 👇 FIX Ở ĐÂY */}
         <Route path="/admin" element={<AdminPage />}>
           <Route path="categories" element={<CategoryPage />} />
           <Route path="return" element={<ReturnPage />} />
-          <Route path="borrow" element={<BorrowPage />} />
+          <Route path="borrow" element={<BorrowPage />} />      
         </Route>
-
+          <Route path="reader" element={<ReaderPage />} />
       </Routes>
     </BrowserRouter>
   );

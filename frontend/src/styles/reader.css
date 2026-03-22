@@ -1,0 +1,26 @@
+/* src/styles/reader.css */
+.mode-tabs-container {
+    display: flex;
+    background-color: #fff;
+    border-bottom: 1px solid #dee2e6;
+    margin-bottom: 0;
+}
+
+.mode-tab {
+    padding: 10px 30px;
+    cursor: pointer;
+    text-decoration: none;
+    color: #6c757d;
+    font-weight: 600;
+    font-size: 14px;
+    transition: all 0.2s;
+}
+
+.mode-tab.active {
+    color: #003399;
+    border-bottom: 3px solid #003399;
+}
+
+.mode-tab:hover {
+    background-color: #f8f9fa;
+}
