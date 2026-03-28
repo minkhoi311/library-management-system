@@ -4,8 +4,8 @@ from rest_framework.decorators import action
 from rest_framework.response import Response
 from rest_framework.permissions import IsAuthenticated
 
-from .models import Category, Book, BorrowRecord
-from .serializers import CategorySerializer, BookSerializer, BorrowRecordSerializer
+from .models import Category, Book, BorrowRecord, BorrowRule
+from .serializers import CategorySerializer, BookSerializer, BorrowRecordSerializer, BorrowRuleSerializer
 
 # --- NHÓM 2: CATALOG API (Quản lý Sách & Danh mục) ---
 
@@ -44,3 +44,11 @@ class BorrowRecordViewSet(viewsets.ModelViewSet):
     def checkin_book(self, request):
         # TODO: Viết logic cập nhật trạng thái trả sách, tính phí phạt nếu trễ hạn
         return Response({"message": "Làm thủ tục trả sách thành công!"}, status=status.HTTP_200_OK)
+
+class BorrowRuleViewSet(viewsets.ModelViewSet):
+    queryset = BorrowRule.objects.all()
+    serializer_class = BorrowRuleSerializer
+
+    def perform_create(self, serializer):
+        # Gắn admin hiện tại vào BorrowRule khi tạo mới
+        serializer.save(admin=self.request.user)
