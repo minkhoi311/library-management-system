@@ -1,3 +1,19 @@
 # Default ignored files
 /shelf/
 /workspace.xml
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# Virtual env
+venv/
+.env/
+
+# VSCode
+.vscode/
+
+# OS
+.DS_Store
