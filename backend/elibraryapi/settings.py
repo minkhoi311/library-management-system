@@ -9,7 +9,9 @@ https://docs.djangoproject.com/en/5.2/topics/settings/
 For the full list of settings and their values, see
 https://docs.djangoproject.com/en/5.2/ref/settings/
 """
-
+import pymysql
+pymysql.version_info = (2, 2, 1, "final", 0)
+pymysql.install_as_MySQLdb()
 from pathlib import Path
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
@@ -84,7 +86,7 @@ DATABASES = {
     'ENGINE': 'django.db.backends.mysql',
     'NAME': 'librarydb',
     'USER': 'root',
-    'PASSWORD': '123456',
+    'PASSWORD': 'admin@123', #có khác mật khẩu thì đổi
     'HOST': '' # mặc định localhost
     }
 }

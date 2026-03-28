@@ -82,3 +82,17 @@ class ReservationAdmin(admin.ModelAdmin):
     list_display = ('reservation_id', 'reader', 'book', 'reserve_date', 'status')
     list_filter = ('status', 'reserve_date')
     search_fields = ('reader__username', 'book__title')
+
+
+@admin.register(BorrowRule)
+class BorrowRuleAdmin(admin.ModelAdmin):
+    list_display = (
+        "rule_id",
+        "admin",
+        "max_borrow_days",
+        "fine_per_day",
+        "max_renew_times",
+        "max_renew_days",
+    )
+    search_fields = ("admin__username",)
+    list_filter = ("max_borrow_days", "max_renew_times")
