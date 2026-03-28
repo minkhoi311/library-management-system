@@ -41,7 +41,6 @@ INSTALLED_APPS = [
     'elibrary.apps.ElibraryConfig',
     'django.contrib.staticfiles',
     'drf_yasg',
-    'elibrary.apps.ElibraryConfig',
     'corsheaders',
 ]
 
@@ -87,8 +86,8 @@ DATABASES = {
     'ENGINE': 'django.db.backends.mysql',
     'NAME': 'librarydb',
     'USER': 'root',
-    'PASSWORD': 'admin@123', #có khác mật khẩu thì đổi
-    'HOST': '' # mặc định localhost
+    'PASSWORD': '123456', #có khác mật khẩu thì đổi
+    'HOST': 'localhost'
     }
 }
 
