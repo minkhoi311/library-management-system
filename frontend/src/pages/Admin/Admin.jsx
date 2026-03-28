@@ -1,6 +1,6 @@
-import Header from '../components/header';
-import Sidebar from '../components/sidebar';
-import Footer from "../components/footer";
+import Header from '../components/Layout/Header';
+import Sidebar from '../components/Layout/Sidebar';
+import Footer from "../components/Layout/Footer";
 import { Outlet, useLocation, useNavigate } from "react-router-dom";
 
 import hocTap1 from "../assets/Hoc-tap.jpg";
