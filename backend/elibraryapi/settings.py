@@ -42,6 +42,8 @@ INSTALLED_APPS = [
     'corsheaders',
     'django.contrib.staticfiles',
     'drf_yasg',
+    'elibrary.apps.ElibraryConfig',
+    'corsheaders',
 ]
 
 MIDDLEWARE = [
