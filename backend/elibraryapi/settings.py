@@ -39,7 +39,6 @@ INSTALLED_APPS = [
     'django.contrib.sessions',
     'django.contrib.messages',
     'elibrary.apps.ElibraryConfig',
-    'corsheaders',
     'django.contrib.staticfiles',
     'drf_yasg',
     'elibrary.apps.ElibraryConfig',
