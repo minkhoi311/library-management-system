@@ -1,47 +1,58 @@
 import React, { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
+import api from '../api/axios'; // Import instance axios của bạn
 
 export default function RegisterPage() {
   const navigate = useNavigate();
 
-  // Quản lý state cho các trường dữ liệu
+  // Bỏ trường address khỏi state
   const [formData, setFormData] = useState({
     email: '',
     username: '',
     password: '',
-    confirmPassword: '',
-    address: ''
+    confirmPassword: ''
   });
 
-  // State quản lý lỗi và hiển thị mật khẩu
   const [errorMsg, setErrorMsg] = useState('');
   const [showPass1, setShowPass1] = useState(false);
   const [showPass2, setShowPass2] = useState(false);
 
-  // Hàm xử lý khi người dùng gõ vào form
   const handleChange = (e) => {
     setFormData({ ...formData, [e.target.name]: e.target.value });
   };
 
-  // Hàm xử lý submit form
-  const handleRegister = (e) => {
+  const handleRegister = async (e) => {
     e.preventDefault();
+    setErrorMsg('');
 
-    // Kiểm tra mật khẩu xác nhận
     if (formData.password !== formData.confirmPassword) {
       setErrorMsg('Mật khẩu xác nhận không trùng khớp!');
       return;
     }
 
-    // Xóa lỗi nếu hợp lệ
-    setErrorMsg('');
-    
-    // Giả lập gọi API đăng ký thành công
-    console.log("Dữ liệu đăng ký:", formData);
-    alert('Đăng ký thẻ thư viện thành công! Vui lòng đăng nhập.');
-    
-    // Chuyển hướng về trang đăng nhập
-    navigate('/login');
+    try {
+      // Bỏ address khỏi payload gửi lên API
+      const response = await api.post('api/register/', {
+        email: formData.email,
+        username: formData.username,
+        password: formData.password,
+        role: 'READER' 
+      });
+
+      console.log("Đăng ký thành công:", response.data);
+      alert('Đăng ký thẻ thư viện thành công! Vui lòng đăng nhập.');
+      navigate('/login');
+
+    } catch (err) {
+      console.error("Lỗi đăng ký:", err);
+      if (err.response && err.response.data) {
+        const backendError = err.response.data;
+        const firstErrorKey = Object.keys(backendError)[0];
+        setErrorMsg(`${firstErrorKey}: ${backendError[firstErrorKey]}`);
+      } else {
+        setErrorMsg('Đăng ký thất bại. Có thể Tên đăng nhập hoặc Email đã tồn tại!');
+      }
+    }
   };
 
   return (
@@ -49,12 +60,10 @@ export default function RegisterPage() {
       <div className="card border-0 shadow-lg rounded-4 overflow-hidden" style={{ maxWidth: '900px', width: '100%' }}>
         <div className="row g-0">
           
-          {/* Cột trái: Hình ảnh minh họa (Ẩn trên mobile) */}
           <div className="col-md-6 d-none d-md-flex flex-column align-items-center justify-content-center p-5 position-relative" style={{ backgroundColor: '#f0f4f8' }}>
             <div className="position-absolute top-0 start-0 m-4 fw-bold fs-4 text-primary d-flex align-items-center">
               <span className="fs-2 me-2">📚</span> XYZ
             </div>
-            {/* Ảnh minh họa: có thể thay bằng link ảnh của bạn */}
             <img 
               src="https://res.cloudinary.com/desvczltb/image/upload/v1764814990/Live_collaboration-cuate_pptsvl.svg"
               alt="Register Illustration"
@@ -63,14 +72,12 @@ export default function RegisterPage() {
             />
           </div>
 
-          {/* Cột phải: Form đăng ký */}
           <div className="col-md-6 bg-white p-5">
             <div className="mb-4">
               <h2 className="fw-bold text-primary">Mở thẻ thư viện ngay!</h2>
               <p className="text-muted small">Khám phá hàng ngàn cuốn sách, tài liệu học tập và nghiên cứu tại Thư Viện XYZ.</p>
             </div>
 
-            {/* Hiển thị lỗi nếu có */}
             {errorMsg && (
               <div className="alert alert-danger py-2">{errorMsg}</div>
             )}
@@ -85,8 +92,6 @@ export default function RegisterPage() {
                   name="email"
                   value={formData.email}
                   onChange={handleChange}
-                  pattern="[a-z0-9._%+\-]+@[a-z0-9.\-]+\.[a-z]{2,}$"
-                  title="Vui lòng nhập đúng địa chỉ email (VD: user@example.com)"
                   required
                 />
               </div>
@@ -100,14 +105,14 @@ export default function RegisterPage() {
                   name="username"
                   value={formData.username}
                   onChange={handleChange}
-                  pattern=".{3,20}"
-                  title="Username phải dài từ 3-20 ký tự."
+                  minLength="3"
+                  maxLength="20"
                   required 
                 />
               </div>
 
               {/* Mật khẩu & Xác nhận mật khẩu trên cùng 1 hàng */}
-              <div className="row mb-3">
+              <div className="row mb-4">
                 {/* Mật khẩu */}
                 <div className="col-md-6 mb-3 mb-md-0 position-relative">
                   <input 
@@ -117,13 +122,13 @@ export default function RegisterPage() {
                     name="password"
                     value={formData.password}
                     onChange={handleChange}
-                    pattern="(?=.*\d)(?=.*[a-z])(?=.*[A-Z])(?=.*[\W_]).{8,}"
-                    title="Mật khẩu ít nhất 8 ký tự, gồm chữ hoa, chữ thường, số và ký tự đặc biệt."
+                    minLength="6"
+                    title="Mật khẩu phải có ít nhất 6 ký tự."
                     required 
                   />
                   <span 
                     className="position-absolute top-50 end-0 translate-middle-y me-3 text-secondary"
-                    style={{ cursor: 'pointer', fontSize: '1.1rem' }} 
+                    style={{ cursor: 'pointer', fontSize: '1.1rem', userSelect: 'none' }} 
                     onClick={() => setShowPass1(!showPass1)}
                   >
                     {showPass1 ? '🙈' : '👁️'}
@@ -139,28 +144,17 @@ export default function RegisterPage() {
                     name="confirmPassword"
                     value={formData.confirmPassword}
                     onChange={handleChange}
+                    minLength="6"
                     required 
                   />
                   <span 
                     className="position-absolute top-50 end-0 translate-middle-y me-3 text-secondary"
-                    style={{ cursor: 'pointer', fontSize: '1.1rem' }} 
+                    style={{ cursor: 'pointer', fontSize: '1.1rem', userSelect: 'none' }} 
                     onClick={() => setShowPass2(!showPass2)}
                   >
                     {showPass2 ? '🙈' : '👁️'}
                   </span>
                 </div>
-              </div>
-
-              {/* Địa chỉ */}
-              <div className="mb-4">
-                <input 
-                  type="text" 
-                  className="form-control form-control-lg bg-light fs-6 border-0" 
-                  placeholder="Địa chỉ liên hệ" 
-                  name="address"
-                  value={formData.address}
-                  onChange={handleChange}
-                />
               </div>
 
               {/* Nút Submit */}

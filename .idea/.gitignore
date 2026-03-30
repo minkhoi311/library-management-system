@@ -2,8 +2,10 @@
 /shelf/
 /workspace.xml
 
-# Python
-__pycache__/
+# Chặn tất cả thư mục __pycache__
+**/__pycache__/
+
+# Chặn các file compiled khác
 *.pyc
 *.pyo
 *.pyd
@@ -17,3 +19,4 @@ venv/
 
 # OS
 .DS_Store
+

@@ -1,7 +1,9 @@
 # backend/elibrary/urls.py
 from django.urls import path, include
 from rest_framework.routers import DefaultRouter
-from .views import CategoryViewSet, BookViewSet, BorrowRecordViewSet, BorrowRuleViewSet
+from .views import (CategoryViewSet, BookViewSet, BorrowRecordViewSet,
+                    BorrowRuleViewSet, LoginAPIView, RegisterAPIView, UserProfileUpdateAPIView,
+                    BorrowedBooksListAPIView)
 
 # Khởi tạo Router
 router = DefaultRouter()
@@ -16,4 +18,8 @@ router.register(r'borrow-rules', BorrowRuleViewSet, basename='borrow-rule')
 urlpatterns = [
     # Gộp toàn bộ API vào endpoint /api/
     path('api/', include(router.urls)),
+    path('api/login/', LoginAPIView.as_view(), name='api_login'),
+    path('api/register/', RegisterAPIView.as_view(), name='api_register'),
+    path('api/profile/update/', UserProfileUpdateAPIView.as_view(), name='api_profile_update'),
+    path('api/borrowed-books/', BorrowedBooksListAPIView.as_view(), name='api_borrowed_books'),
 ]

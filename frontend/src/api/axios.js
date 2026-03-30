@@ -1,22 +1,23 @@
 import axios from 'axios';
 
-// URL của Django Backend
 const api = axios.create({
-  baseURL: 'http://127.0.0.1:8000/', 
-  headers: {
-    'Content-Type': 'application/json',
-  },
+  baseURL: 'http://127.0.0.1:8000/', // Thay bằng URL Django của bạn nếu khác
 });
 
-// Tự động gắn Token vào header nếu đã đăng nhập
-api.interceptors.request.use((config) => {
-  const token = localStorage.getItem('access_token');
-  if (token) {
-    config.headers.Authorization = `Bearer ${token}`;
+// Thêm một "Interceptor" để chặn mọi request trước khi nó được gửi đi
+api.interceptors.request.use(
+  (config) => {
+    const token = localStorage.getItem('access_token');
+
+    if (token) {
+      config.headers['Authorization'] = `Token ${token}`;
+    }
+    
+    return config;
+  },
+  (error) => {
+    return Promise.reject(error);
   }
-  return config;
-}, (error) => {
-  return Promise.reject(error);
-});
+);
 
 export default api;

@@ -1,6 +1,6 @@
 from django.db import models
 from django.contrib.auth.models import AbstractUser
-
+from cloudinary.models import CloudinaryField
 from django.conf import settings
 
 
@@ -11,11 +11,12 @@ class User(AbstractUser):
         ADMIN = 'ADMIN', 'Admin'
 
     user_id = models.AutoField(primary_key=True)
-    # Các trường username, password, email, is_active đã có sẵn trong AbstractUser
     email = models.EmailField(unique=True, max_length=100)
     full_name = models.CharField(max_length=100)
     phone = models.CharField(max_length=15, blank=True, null=True)
     role = models.CharField(max_length=20, choices=Role.choices, default=Role.READER)
+    address = models.CharField(max_length=255, blank=True, null=True)
+    avatar = CloudinaryField('avatar', blank=True, null=True)
 
     def __str__(self):
         return f"{self.username} - {self.role}"
@@ -56,6 +57,7 @@ class Book(models.Model):
     published_year = models.IntegerField(blank=True, null=True)
     total_quantity = models.IntegerField(default=1)
     avail_quantity = models.IntegerField()
+    book_cover = CloudinaryField('book_cover', blank=True, null=True)
     category = models.ForeignKey(Category, on_delete=models.SET_NULL, null=True, related_name='books')
     publisher = models.ForeignKey(Publisher, on_delete=models.SET_NULL, null=True, related_name='books')
 

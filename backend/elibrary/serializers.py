@@ -1,15 +1,17 @@
+from django.contrib.auth import get_user_model
 from rest_framework import serializers
 from .models import (
-    User, Category, Author, Publisher, Book,
+    Category, Author, Publisher, Book,
     BorrowRecord, Reservation, FineReceipt, BorrowRule
 )
+
+User = get_user_model()
 
 
 class UserSerializer(serializers.ModelSerializer):
     class Meta:
         model = User
         fields = ['user_id', 'username', 'email', 'full_name', 'phone', 'role', 'is_active']
-        # Không bao giờ trả về password trong API thông thường
 
 
 class CategorySerializer(serializers.ModelSerializer):
@@ -31,18 +33,30 @@ class PublisherSerializer(serializers.ModelSerializer):
 
 
 class BookSerializer(serializers.ModelSerializer):
-    # Trả về thông tin chi tiết của Category thay vì chỉ ID khi GET
     category_name = serializers.CharField(source='category.name', read_only=True)
+    book_cover = serializers.SerializerMethodField()
 
     class Meta:
         model = Book
         fields = '__all__'
 
+    def get_book_cover(self, obj):
+        if obj.book_cover:
+            return obj.book_cover.url
+        return None
+
 
 class BorrowRecordSerializer(serializers.ModelSerializer):
+    book = BookSerializer(read_only=True)
+    is_overdue = serializers.SerializerMethodField()
+    id = serializers.IntegerField(source='record_id', read_only=True)
+
     class Meta:
         model = BorrowRecord
         fields = '__all__'
+
+    def get_is_overdue(self, obj):
+        return obj.status == 'OVERDUE'
 
 
 class ReservationSerializer(serializers.ModelSerializer):
@@ -61,3 +75,38 @@ class BorrowRuleSerializer(serializers.ModelSerializer):
     class Meta:
         model = BorrowRule
         fields = '__all__'
+
+
+# --- PHẦN AUTHENTICATION & PROFILE ---
+class RegisterSerializer(serializers.ModelSerializer):
+    password = serializers.CharField(write_only=True, required=True, style={'input_type': 'password'})
+
+    class Meta:
+        model = User
+        fields = ['username', 'email', 'password', 'role']
+
+    def create(self, validated_data):
+        # Tạo user với các trường cơ bản
+        user = User.objects.create_user(
+            username=validated_data['username'],
+            email=validated_data['email'],
+            password=validated_data['password']
+        )
+        # Gán role (mặc định là READER) rồi lưu lại
+        user.role = validated_data.get('role', 'READER')
+        user.save()
+
+        return user
+
+
+class UserProfileUpdateSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = User
+        fields = ['full_name', 'phone', 'address', 'avatar']
+
+    def to_representation(self, instance):
+        img = super().to_representation(instance)
+
+        if instance.avatar:
+            img['avatar'] = instance.avatar.url
+        return img
