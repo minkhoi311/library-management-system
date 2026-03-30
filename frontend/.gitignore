@@ -22,3 +22,7 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+npm install vite --save-dev
+venv/
+env/
+.venv/
