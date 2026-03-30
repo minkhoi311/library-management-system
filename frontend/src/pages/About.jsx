@@ -1,7 +1,9 @@
 import React from 'react';
+import Header from './../components/Layout/Header';
+import Footer from './../components/Layout/Footer';
 
 export default function About() {
-  // Dữ liệu giả lập cho Đội ngũ quản lý/Thủ thư thay vì Giáo viên
+ 
   const teamMembers = [
     {
       id: 1,
@@ -25,6 +27,7 @@ export default function About() {
 
   return (
     <main className="flex-grow-1">
+     <Header />
       {/* SECTION 1: CÂU CHUYỆN THƯ VIỆN */}
       <section className="py-5">
         <div className="container py-lg-5">
@@ -176,6 +179,7 @@ export default function About() {
           box-shadow: 0 1rem 3rem rgba(0,0,0,.15) !important;
         }
       `}</style>
+      <Footer />
     </main>
   );
 }

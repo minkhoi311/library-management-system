@@ -1,24 +1,77 @@
-# backend/elibrary/views.py
-from rest_framework import viewsets, status
+from django.contrib.auth import authenticate, get_user_model
+from rest_framework import viewsets, status, generics
 from rest_framework.decorators import action
 from rest_framework.response import Response
-from rest_framework.permissions import IsAuthenticated
+from rest_framework.permissions import IsAuthenticated, AllowAny, IsAuthenticatedOrReadOnly
+from rest_framework.views import APIView
+from rest_framework.authtoken.models import Token
 
 from .models import Category, Book, BorrowRecord, BorrowRule
-from .serializers import CategorySerializer, BookSerializer, BorrowRecordSerializer, BorrowRuleSerializer
+from .serializers import (
+    CategorySerializer, BookSerializer, BorrowRecordSerializer,
+    BorrowRuleSerializer, RegisterSerializer, UserProfileUpdateSerializer
+)
+
+User = get_user_model()
+
+
+# --- NHÓM 1: AUTHENTICATION & PROFILE ---
+class LoginAPIView(APIView):
+    permission_classes = [AllowAny]  # Đổi thành AllowAny cho rõ nghĩa thay vì mảng rỗng []
+
+    def post(self, request):
+        username = request.data.get('username')
+        password = request.data.get('password')
+        user = authenticate(username=username, password=password)
+
+        if user is not None:
+            token, created = Token.objects.get_or_create(user=user)
+            return Response({
+                'access_token': token.key,
+                'user': {
+                    'id': user.pk,
+                    'username': user.username,
+                    'email': user.email,
+                    'full_name': user.full_name,
+                    'role': user.role,
+                    'phone': user.phone,
+                    'address': user.address,
+                    'avatar': user.avatar.url if user.avatar else None
+                }
+            }, status=status.HTTP_200_OK)
+        else:
+            return Response(
+                {'error': 'Tên đăng nhập hoặc mật khẩu không đúng'},
+                status=status.HTTP_401_UNAUTHORIZED
+            )
+
+
+class RegisterAPIView(generics.CreateAPIView):
+    queryset = User.objects.all()
+    permission_classes = [AllowAny]
+    serializer_class = RegisterSerializer
+
+
+class UserProfileUpdateAPIView(generics.UpdateAPIView):
+    serializer_class = UserProfileUpdateSerializer
+    permission_classes = [IsAuthenticated]
+
+    def get_object(self):
+        return self.request.user
+
 
 # --- NHÓM 2: CATALOG API (Quản lý Sách & Danh mục) ---
-
 class CategoryViewSet(viewsets.ModelViewSet):
     queryset = Category.objects.all()
     serializer_class = CategorySerializer
-    # API tự động có: GET /categories, POST /categories, PUT /categories/{id}, v.v.
+    permission_classes = [IsAuthenticatedOrReadOnly]
+
 
 class BookViewSet(viewsets.ModelViewSet):
     queryset = Book.objects.all()
     serializer_class = BookSerializer
+    permission_classes = [IsAuthenticatedOrReadOnly]
 
-    # Lọc sách theo tính năng tìm kiếm (Ví dụ: GET /api/books/?title=abc)
     def get_queryset(self):
         queryset = Book.objects.all()
         title = self.request.query_params.get('title', None)
@@ -28,27 +81,39 @@ class BookViewSet(viewsets.ModelViewSet):
 
 
 # --- NHÓM 3: CIRCULATION API (Mượn/Trả Sách) ---
+class BorrowedBooksListAPIView(generics.ListAPIView):
+    serializer_class = BorrowRecordSerializer
+    permission_classes = [IsAuthenticated]
+
+    def get_queryset(self):
+        user = self.request.user
+
+        # Thêm chốt chặn an toàn để tránh lỗi 500 AnonymousUser
+        if not user.is_authenticated:
+            return BorrowRecord.objects.none()
+
+        return BorrowRecord.objects.filter(
+            reader=user,
+            status__in=['BORROWED', 'OVERDUE']
+        ).order_by('-borrow_date')
+
 
 class BorrowRecordViewSet(viewsets.ModelViewSet):
     queryset = BorrowRecord.objects.all()
     serializer_class = BorrowRecordSerializer
 
-    # Custom Endpoint: POST /api/borrow-records/out
     @action(detail=False, methods=['post'], url_path='out')
     def checkout_book(self, request):
-        # TODO: Viết logic kiểm tra sách còn không, tạo BorrowRecord, trừ avail_quantity
         return Response({"message": "Làm thủ tục mượn sách thành công!"}, status=status.HTTP_200_OK)
 
-    # Custom Endpoint: PUT /api/borrow-records/in
     @action(detail=False, methods=['put'], url_path='in')
     def checkin_book(self, request):
-        # TODO: Viết logic cập nhật trạng thái trả sách, tính phí phạt nếu trễ hạn
         return Response({"message": "Làm thủ tục trả sách thành công!"}, status=status.HTTP_200_OK)
+
 
 class BorrowRuleViewSet(viewsets.ModelViewSet):
     queryset = BorrowRule.objects.all()
     serializer_class = BorrowRuleSerializer
 
     def perform_create(self, serializer):
-        # Gắn admin hiện tại vào BorrowRule khi tạo mới
         serializer.save(admin=self.request.user)

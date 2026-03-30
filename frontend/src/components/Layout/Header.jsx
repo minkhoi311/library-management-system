@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import api from './../../api/axios';
+import { useAuth } from '../../context/AuthContext';
 
 export default function Header() {
   const navigate = useNavigate();
@@ -8,9 +9,8 @@ export default function Header() {
   // State quản lý danh mục lấy từ API
   const [categories, setCategories] = useState([]);
 
-  // Giả lập trạng thái đăng nhập
-  const [isLoggedIn, setIsLoggedIn] = useState(true);
-  const currentUser = { name: "Admin", role: "admin" }; 
+  // Lấy user và hàm logout từ AuthContext
+  const { user, logout } = useAuth();
 
   // Gọi API lấy danh mục khi Header được tải
   useEffect(() => {
@@ -26,7 +26,7 @@ export default function Header() {
   }, []);
 
   const handleLogout = () => {
-    setIsLoggedIn(false);
+    logout(); // Gọi hàm logout của Context
     navigate("/login");
   };
 
@@ -58,7 +58,6 @@ export default function Header() {
                 {categories.length > 0 ? (
                   categories.map(category => (
                     <li key={category.id}>
-                      {/* Truyền id của category lên URL để trang khác có thể bắt được */}
                       <Link className="dropdown-item" to={`/category/${category.id}`}>
                         {category.name}
                       </Link>
@@ -73,26 +72,42 @@ export default function Header() {
             <li className="nav-item"><Link className="nav-link fw-bold" to="/about">Về chúng tôi</Link></li>
           </ul>
 
-          {/* Khu vực Xác thực */}
-          {isLoggedIn ? (
+          {/* 4. Cập nhật khu vực Xác thực dựa vào biến 'user' thật */}
+          {user ? (
             <div className="d-flex align-items-center gap-3 mt-3 mt-lg-0">
-              <Link to={currentUser.role === "admin" ? "/admin" : "/reader"} className="d-flex align-items-center text-decoration-none text-dark bg-light border rounded-pill p-1 pe-3 shadow-sm hover-bg-gray">
-                <div className="bg-primary text-white rounded-circle d-flex align-items-center justify-content-center me-2 fw-bold" style={{ width: "32px", height: "32px", fontSize: "14px" }}>
-                  {currentUser.name.charAt(0)}
+              <Link
+                to={user.role === "ADMIN" ? "/admin" : user.role === "LIBRARIAN" ? "/librarian" : "/profile"}
+                className="d-flex align-items-center text-decoration-none text-dark bg-light border rounded-pill p-1 pe-3 shadow-sm hover-bg-gray"
+              >
+                <div 
+                  className="bg-primary text-white rounded-circle d-flex align-items-center justify-content-center me-2 fw-bold text-uppercase"
+                  style={{ width: "32px", height: "32px", fontSize: "14px" }}
+                >
+                  {user.name ? user.name.charAt(0) : user.username.charAt(0)}
                 </div>
-                <span className="fw-bold small">Chào, {currentUser.name}!</span>
+                <span className="fw-bold small">Chào, {user.name || user.username}!</span>
               </Link>
-              <button className="btn btn-outline-danger btn-sm fw-bold rounded-pill px-3 d-flex align-items-center" style={{ height: "38px" }} onClick={handleLogout}>Đăng xuất</button>
+
+              <button
+                className="btn btn-outline-danger btn-sm fw-bold rounded-pill px-3 d-flex align-items-center"
+                style={{ height: "38px" }}
+                onClick={handleLogout}
+              >
+                Đăng xuất
+              </button>
             </div>
           ) : (
             <div className="d-flex align-items-center mt-3 mt-lg-0 gap-3">
-              <Link to="/login" className="text-dark fw-bold text-decoration-none">Đăng nhập</Link>
-              <Link to="/register" className="btn btn-primary fw-bold rounded-pill px-4">Đăng ký</Link>
+              <Link to="/login" className="text-dark fw-bold text-decoration-none">
+                Đăng nhập
+              </Link>
+              <Link to="/register" className="btn btn-primary fw-bold rounded-pill px-4">
+                Đăng ký
+              </Link>
             </div>
           )}
+          </div>
         </div>
-      </div>
-
       <style>{`
         .hover-bg-gray:hover { background-color: #e9ecef !important; transition: background-color 0.2s ease-in-out; }
         .nav-link:hover { color: #0d6efd !important; transition: color 0.2s; }

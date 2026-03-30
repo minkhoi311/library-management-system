@@ -1,89 +1,72 @@
-//Home here
 import React, { useState, useEffect } from 'react';
 import Header from './../components/Layout/Header';
 import Footer from './../components/Layout/Footer';
 import HeroBanner from './../components/Reader/HeroBanner';
 import SearchBar from './../components/Reader/SearchBar';
 import BookCard from './../components/Reader/BookCard';
-import api from './../api/axios'; // Import instance axios bạn đã tạo
+import Paginator from './../components/Layout/Paginator'; // Import Paginator mới tạo
+import api from './../api/axios';
 
 export default function Home() {
   const [books, setBooks] = useState([]);
-//     {
-//       id: 1,
-//       title: 'Clean Code: A Handbook of Agile Software Craftsmanship',
-//       author: 'Robert C. Martin',
-//       status: 'available',
-//       cover: 'https://images-na.ssl-images-amazon.com/images/I/41jEbK-jG+L._SX258_BO1,204,203,200_.jpg'
-//     },
-//     {
-//       id: 2,
-//       title: 'Đắc Nhân Tâm',
-//       author: 'Dale Carnegie',
-//       status: 'borrowed',
-//       cover: 'https://salt.tikicdn.com/cache/w1200/ts/product/23/04/e7/8172c72e389b8ee4106517e4e16d412e.jpg'
-//     },
-//     {
-//       id: 3,
-//       title: 'Design Patterns: Elements of Reusable Object-Oriented Software',
-//       author: 'Erich Gamma',
-//       status: 'available',
-//       cover: 'https://images-na.ssl-images-amazon.com/images/I/51szD9HC9pL._SX395_BO1,204,203,200_.jpg'
-//     },
-//     {
-//       id: 4,
-//       title: 'Nhà Giả Kim',
-//       author: 'Paulo Coelho',
-//       status: 'available',
-//       cover: 'https://salt.tikicdn.com/cache/w1200/ts/product/45/3b/fc/aa81d0a534b45706ae1eee1e344e80d9.jpg'
-//     },
-//     {
-//       id: 5,
-//       title: 'Python Crash Course',
-//       author: 'Eric Matthes',
-//       status: 'borrowed',
-//       cover: 'https://images-na.ssl-images-amazon.com/images/I/711j-fasXHL.jpg'
-//     },
-//     {
-//       id: 6,
-//       title: 'Marugoto: Japanese Language and Culture N4',
-//       author: 'The Japan Foundation',
-//       status: 'available',
-//       cover: 'https://file.hstatic.net/1000216521/file/marugoto_n4_4085fec9183d470da15de4e58f001ef0_1024x1024.jpg'
-//     }
-//   ]);
-    useEffect(() => {
-        api.get('api/books/') 
-        .then(response => {
-            setBooks(response.data);
-        })
-        .catch(error => console.error(error));
-    }, []);
+  
+  // Các state mới cho phân trang
+  const [currentPage, setCurrentPage] = useState(1);
+  const [totalPages, setTotalPages] = useState(1);
+  const PAGE_SIZE = 8; // Phải khớp với PAGE_SIZE trong Django settings
+
+  useEffect(() => {
+    // Thêm tham số ?page= vào URL để gọi đúng trang
+    api.get(`api/books/?page=${currentPage}`) 
+      .then(response => {
+        // LƯU Ý: Khi dùng Pagination của DRF, dữ liệu mảng nằm trong response.data.results
+        setBooks(response.data.results || response.data); 
+        
+        // Tính tổng số trang (count là tổng số sách trong DB do Django trả về)
+        if (response.data.count) {
+          setTotalPages(Math.ceil(response.data.count / PAGE_SIZE));
+        }
+      })
+      .catch(error => console.error("Lỗi lấy danh sách sách:", error));
+  }, [currentPage]); // Re-run effect này mỗi khi currentPage thay đổi
+
+  // Hàm xử lý khi người dùng bấm chuyển trang
+  const handlePageChange = (pageNumber) => {
+    setCurrentPage(pageNumber);
+    // Tùy chọn: Cuộn mượt mà lên phần Danh sách sách khi chuyển trang
+    window.scrollTo({ top: 400, behavior: 'smooth' }); 
+  };
 
   return (
     <div className="d-flex flex-column min-vh-100 bg-light">
       <Header />
       
-      {/* Nội dung chính của trang */}
       <main className="flex-grow-1 pb-5">
         <HeroBanner />
         <SearchBar />
 
-        {/* Danh sách sách nổi bật */}
         <div className="container" style={{ marginTop: '60px' }}>
           <div className="d-flex justify-content-between align-items-center mb-4">
             <h3 className="fw-bold text-dark m-0">📚 Sách Mới Cập Nhật</h3>
             <button className="btn btn-link text-decoration-none">Xem tất cả ➜</button>
           </div>
 
-          {/* Grid hiển thị sách: 1 cột (mobile), 2 cột (tablet), 4 cột (desktop) */}
           <div className="row row-cols-1 row-cols-sm-2 row-cols-md-3 row-cols-lg-4 g-4">
             {books.map((book) => (
-              <div className="col" key={book.id}>
+              // Nhớ đổi thành book_id cho khớp với CSDL của bạn
+              <div className="col" key={book.book_id || book.id}> 
                 <BookCard book={book} />
               </div>
             ))}
           </div>
+
+          {/* CHÈN COMPONENT PHÂN TRANG VÀO ĐÂY */}
+          <Paginator 
+            currentPage={currentPage} 
+            totalPages={totalPages} 
+            onPageChange={handlePageChange} 
+          />
+          
         </div>
       </main>
 
