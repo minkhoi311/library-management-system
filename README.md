@@ -17,8 +17,8 @@ Hệ thống được thiết kế theo kiến trúc Client–Server phân tán.
 ## Cài đặt và chạy 
 ### Yêu cầu- Python - 3.10 +
 ### Chạy Backend 
-# 1. Tạo môi trường venv và active
-# 2. Cài thư viện và run
+#### 1. Tạo môi trường venv và active
+#### 2. Cài thư viện và run
 cd backend
 pip install -r requirements.txt
 
@@ -27,9 +27,9 @@ python manage.py migrate
 python manage.py runserver
 (Chú ý setting database trong settings.py)
 ### Chạy Frontend (nếu dùng React) 
-# 1. Cài Node.js# (phiên bản LTS, ví dụ 18 hoặc 20)
+#### 1. Cài Node.js# (phiên bản LTS, ví dụ 18 hoặc 20)
    https://nodejs.org
-# 2. Cài dependencies và run
+#### 2. Cài dependencies và run
    cd frontend
    npm install 
    npm start (hoặc npm run dev nếu dùng Vite)
