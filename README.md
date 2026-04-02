@@ -19,19 +19,20 @@ Hệ thống được thiết kế theo kiến trúc Client–Server phân tán.
 ### Chạy Backend 
 #### 1. Tạo môi trường venv và active
 #### 2. Cài thư viện và run
-cd backend
-pip install -r requirements.txt
+cd backend <br>
+pip install -r requirements.txt <br>
+<br>
 
-python manage.py makemigrations
-python manage.py migrate
-python manage.py runserver
+python manage.py makemigrations<br>
+python manage.py migrate<br>
+python manage.py runserver<br>
 (Chú ý setting database trong settings.py)
 ### Chạy Frontend (nếu dùng React) 
 #### 1. Cài Node.js# (phiên bản LTS, ví dụ 18 hoặc 20)
    https://nodejs.org
 #### 2. Cài dependencies và run
-   cd frontend
-   npm install 
+   cd frontend<br>
+   npm install <br>
    npm start (hoặc npm run dev nếu dùng Vite)
 ### Truy cập
 - Frontend: http://localhost:3000 (hoặc http://localhost:5173 nếu dùng Vite)
