@@ -76,7 +76,7 @@ export default function Header() {
           {user ? (
             <div className="d-flex align-items-center gap-3 mt-3 mt-lg-0">
               <Link
-                to={user.role === "ADMIN" ? "/admin" : user.role === "LIBRARIAN" ? "/librarian" : "/profile"}
+                to={user.role === "ADMIN" ? "/admin" : user.role === "LIBRARIAN" ? "/librarian" : "/dashboard"} // sửa thành dashbord để test, chỉnh lại "/profile" khi co backend
                 className="d-flex align-items-center text-decoration-none text-dark bg-light border rounded-pill p-1 pe-3 shadow-sm hover-bg-gray"
               >
                 <div 
