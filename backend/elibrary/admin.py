@@ -88,7 +88,6 @@ class ReservationAdmin(admin.ModelAdmin):
 class BorrowRuleAdmin(admin.ModelAdmin):
     list_display = (
         "rule_id",
-        "admin",
         "max_borrow_days",
         "fine_per_day",
         "max_renew_times",

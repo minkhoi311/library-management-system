@@ -75,6 +75,7 @@ class BorrowRuleSerializer(serializers.ModelSerializer):
     class Meta:
         model = BorrowRule
         fields = '__all__'
+        read_only_fields = ['admin']
 
 
 # --- PHẦN AUTHENTICATION & PROFILE ---

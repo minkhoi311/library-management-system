@@ -1,14 +1,15 @@
-import Header from '../components/Layout/Header';
-import Sidebar from '../components/Layout/Sidebar';
-import Footer from "../components/Layout/Footer";
-import { Outlet, useLocation, useNavigate } from "react-router-dom";
+import React from 'react';
+import Header from '../../components/Layout/Header';
+import Sidebar from '../../components/Layout/Sidebar';
+import Footer from "../../components/Layout/Footer";
+import { Outlet } from "react-router-dom";
 
-import hocTap1 from "../assets/Hoc-tap.jpg";
-import hocTap2 from "../assets/Hoc-tap-4.jpg";
-import hocTap3 from "../assets/Hoc-tap-5.jpg";
+import hocTap1 from "../../assets/Hoc-tap.jpg";
+import hocTap2 from "../../assets/Hoc-tap-4.jpg";
+import hocTap3 from "../../assets/Hoc-tap-5.jpg";
 
-import '../styles/admin.css';
-import '../styles/reader.css';
+
+
 export default function AdminPage() {
 
   const location = useLocation();
