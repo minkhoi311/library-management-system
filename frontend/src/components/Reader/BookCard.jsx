@@ -1,6 +1,8 @@
 import React from 'react';
+import { Link } from 'react-router-dom';
 
 const BookCard = ({ book }) => {
+  const bookId = book.book_id;
 
   return (
     <div className="card h-100 border-0 shadow-sm modern-book-card">
@@ -18,7 +20,12 @@ const BookCard = ({ book }) => {
         </h6>
         <p className="small text-muted mb-3">{book.author}</p>
         <div className="mt-auto d-flex justify-content-center align-items-center">
-          <button className="btn btn-outline-primary btn-sm rounded-pill fw-medium">Thông tin</button>
+          <Link 
+            to={`/book/${bookId}`} 
+            className="btn btn-outline-primary btn-sm rounded-pill fw-medium"
+          >
+            Thông tin
+          </Link>
           <button className="ms-2 btn btn-danger btn-sm rounded-pill fw-medium px-3">Đặt sách</button>
         </div>
       </div>

@@ -6,13 +6,9 @@ import { useAuth } from '../../context/AuthContext';
 export default function Header() {
   const navigate = useNavigate();
   
-  // State quản lý danh mục lấy từ API
   const [categories, setCategories] = useState([]);
-
-  // Lấy user và hàm logout từ AuthContext
   const { user, logout } = useAuth();
 
-  // Gọi API lấy danh mục khi Header được tải
   useEffect(() => {
     api.get('api/categories/')
       .then(response => {
@@ -26,15 +22,22 @@ export default function Header() {
   }, []);
 
   const handleLogout = () => {
-    logout(); // Gọi hàm logout của Context
+    logout(); 
     navigate("/login");
+  };
+
+  const scrollToTop = () => {
+    window.scrollTo({
+      top: 0,
+      behavior: 'smooth'
+    });
   };
 
   return (
     <nav className="navbar navbar-expand-lg navbar-light bg-white shadow-sm sticky-top">
       <div className="container">
         {/* Logo */}
-        <Link className="navbar-brand fw-bold text-primary d-flex align-items-center" to="/">
+        <Link className="navbar-brand fw-bold text-primary d-flex align-items-center" to="/" onClick={scrollToTop}>
           <span className="fs-3 me-2">📚</span> THƯ VIỆN XYZ
         </Link>
 
@@ -46,9 +49,11 @@ export default function Header() {
         {/* Menu Items */}
         <div className="collapse navbar-collapse" id="mynavbar">
           <ul className="navbar-nav me-auto gap-lg-4 ms-lg-4 mb-2 mb-lg-0">
-            <li className="nav-item"><Link className="nav-link fw-bold text-dark" to="/">Trang chủ</Link></li>
-            <li className="nav-item"><Link className="nav-link fw-bold" to="/search">Tra cứu sách</Link></li>
-            
+            <li className="nav-item"><Link className="nav-link fw-bold text-dark" to="/" onClick={scrollToTop}>Trang chủ</Link></li>
+            <li className="nav-item"><Link className="nav-link fw-bold" to="/search" onClick={scrollToTop}>
+              Tra cứu sách
+            </Link></li>
+
             {/* Dropdown Danh mục động */}
             <li className="nav-item dropdown">
               <a className="nav-link dropdown-toggle fw-bold" href="#" role="button" data-bs-toggle="dropdown">
@@ -58,7 +63,12 @@ export default function Header() {
                 {categories.length > 0 ? (
                   categories.map(category => (
                     <li key={category.id}>
-                      <Link className="dropdown-item" to={`/category/${category.id}`}>
+                      {/* SỬA DÒNG NÀY: Chuyển hướng sang /search?category=... thay vì /category/... */}
+                      <Link 
+                        className="dropdown-item" 
+                        to={`/search?category=${category.category_id || category.id}`}
+                        onClick={scrollToTop}
+                      >
                         {category.name}
                       </Link>
                     </li>
@@ -69,21 +79,23 @@ export default function Header() {
               </ul>
             </li>
             
-            <li className="nav-item"><Link className="nav-link fw-bold" to="/about">Về chúng tôi</Link></li>
+            <li className="nav-item"><Link className="nav-link fw-bold" to="/about" onClick={scrollToTop}>
+              Về chúng tôi
+            </Link></li>
           </ul>
 
-          {/* 4. Cập nhật khu vực Xác thực dựa vào biến 'user' thật */}
+          {/* Khu vực Xác thực */}
           {user ? (
             <div className="d-flex align-items-center gap-3 mt-3 mt-lg-0">
               <Link
-                to={user.role === "ADMIN" ? "/admin" : user.role === "LIBRARIAN" ? "/librarian" : "/profile"}
+                to={user.role === "ADMIN" ? "/admin" : "/profile"}
                 className="d-flex align-items-center text-decoration-none text-dark bg-light border rounded-pill p-1 pe-3 shadow-sm hover-bg-gray"
               >
                 <div 
                   className="bg-primary text-white rounded-circle d-flex align-items-center justify-content-center me-2 fw-bold text-uppercase"
                   style={{ width: "32px", height: "32px", fontSize: "14px" }}
                 >
-                  {user.name ? user.name.charAt(0) : user.username.charAt(0)}
+                  {user.full_name ? user.full_name.charAt(0) : user.username.charAt(0)}
                 </div>
                 <span className="fw-bold small">Chào, {user.name || user.username}!</span>
               </Link>
@@ -98,16 +110,17 @@ export default function Header() {
             </div>
           ) : (
             <div className="d-flex align-items-center mt-3 mt-lg-0 gap-3">
-              <Link to="/login" className="text-dark fw-bold text-decoration-none">
+              <Link to="/login" className="text-dark fw-bold text-decoration-none" onClick={scrollToTop}>
                 Đăng nhập
               </Link>
-              <Link to="/register" className="btn btn-primary fw-bold rounded-pill px-4">
+              <Link to="/register" className="btn btn-primary fw-bold rounded-pill px-4" onClick={scrollToTop}>
                 Đăng ký
               </Link>
             </div>
           )}
-          </div>
         </div>
+      </div>
+      {/* Lưu ý: Nếu bạn đã gom CSS vào file index.css ở bước trước thì có thể xóa đoạn <style> này đi cho code gọn nhẹ nhé */}
       <style>{`
         .hover-bg-gray:hover { background-color: #e9ecef !important; transition: background-color 0.2s ease-in-out; }
         .nav-link:hover { color: #0d6efd !important; transition: color 0.2s; }

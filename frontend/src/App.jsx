@@ -8,6 +8,8 @@ import LoginPage from './pages/Login';
 import RegisterPage from './pages/Register';
 import Profile from './pages/Profile';
 import ScrollToTopButton from './components/Layout/ScrollToTopButton';
+import SearchPage from './pages/SearchPage';
+import BookDetail from './pages/BookDetail';
 
 
 import Home from './pages/Home'; 
@@ -26,6 +28,9 @@ function App() {
           <Route path="/login" element={<LoginPage />} />
           <Route path="/register" element={<RegisterPage />} />
           <Route path="/profile" element={<Profile />} />
+          <Route path="/search" element={<SearchPage />} />
+          <Route path="/book/:id" element={<BookDetail />} />
+
         
           {/* <Route path="/login" element={<LoginPage />} />
           <Route path="/admin" element={<AdminPage />}>
