@@ -111,9 +111,36 @@ class BorrowRecordViewSet(viewsets.ModelViewSet):
         return Response({"message": "Làm thủ tục trả sách thành công!"}, status=status.HTTP_200_OK)
 
 
+# class BorrowRuleViewSet(viewsets.ModelViewSet):
+#     queryset = BorrowRule.objects.all()
+#     serializer_class = BorrowRuleSerializer
+#
+#     def perform_create(self, serializer):
+#         serializer.save(admin=self.request.user)
 class BorrowRuleViewSet(viewsets.ModelViewSet):
     queryset = BorrowRule.objects.all()
     serializer_class = BorrowRuleSerializer
 
-    def perform_create(self, serializer):
-        serializer.save(admin=self.request.user)
+    def get_object(self):
+
+        obj, created = BorrowRule.objects.get_or_create(pk=1, defaults={
+            'max_borrow_days': 14,
+            'fine_per_day': 5000,
+            'max_renew_times': 1,
+            'max_renew_days': 7
+        })
+        return obj
+
+    def list(self, request, *args, **kwargs):
+
+        instance = self.get_object()
+        serializer = self.get_serializer(instance)
+        return Response(serializer.data)
+
+    def create(self, request, *args, **kwargs):
+
+        instance = self.get_object()
+        serializer = self.get_serializer(instance, data=request.data, partial=True)
+        serializer.is_valid(raise_exception=True)
+        serializer.save()
+        return Response(serializer.data)

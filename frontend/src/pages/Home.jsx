@@ -53,7 +53,7 @@ export default function Home() {
 
           <div className="row row-cols-1 row-cols-sm-2 row-cols-md-3 row-cols-lg-4 g-4">
             {books.map((book) => (
-              // Nhớ đổi thành book_id cho khớp với CSDL của bạn
+
               <div className="col" key={book.book_id || book.id}> 
                 <BookCard book={book} />
               </div>
