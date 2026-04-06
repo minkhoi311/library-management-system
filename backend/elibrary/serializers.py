@@ -45,6 +45,29 @@ class BookSerializer(serializers.ModelSerializer):
             return obj.book_cover.url
         return None
 
+    def get_queryset(self):
+        queryset = Book.objects.all()
+        title = self.request.query_params.get('title', None)
+        category_id = self.request.query_params.get('category', None)
+        if title:
+            queryset = queryset.filter(title__icontains=title)
+        if category_id:
+            queryset = queryset.filter(category_id=category_id)  # Dòng mới
+
+        return queryset
+
+    def to_representation(self, instance):
+        ret = super().to_representation(instance)
+        if instance.authors.exists():
+            ret['authors'] = [author.name for author in instance.authors.all()]
+        else:
+            ret['authors'] = 'Đang cập nhật'
+        if instance.publisher:
+            ret['publisher'] = instance.publisher.name
+        else:
+            ret['publisher'] = 'Đang cập nhật'
+        return ret
+
 
 class BorrowRecordSerializer(serializers.ModelSerializer):
     book = BookSerializer(read_only=True)

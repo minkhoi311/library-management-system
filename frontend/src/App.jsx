@@ -58,8 +58,10 @@ import Profile from './pages/Profile';
 import Admin from './pages/Admin/AdminPage';
 import BorrowRuleConfig from './pages/Admin/BorrowRules'; // Trang cấu hình bạn vừa làm
 import ScrollToTopButton from './components/Layout/ScrollToTopButton';
-import Dashboard from './pages/Dashboard';
 
+import Dashboard from './pages/Dashboard';
+import SearchPage from './pages/SearchPage';
+import BookDetail from './pages/BookDetail';
 import Home from './pages/Home';
 import About from './pages/About';
 
@@ -100,6 +102,7 @@ function App() {
             </ProtectedRoute>
           }>
             <Route path="borrow-rules" element={<BorrowRuleConfig />} />
+
           </Route>
 
 
