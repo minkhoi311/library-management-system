@@ -9,6 +9,7 @@ import Paginator from '../../components/Layout/Paginator';
 import api from '../../api/axios';
 
 export default function AdminPage() {
+    console.log("Admin render");
   const [books, setBooks] = useState([]);
   const [currentPage, setCurrentPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
