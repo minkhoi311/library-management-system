@@ -12,6 +12,7 @@ import Profile from './pages/Profile';
 import Admin from './pages/Admin/AdminPage';
 import BorrowRuleConfig from './pages/Admin/BorrowRules';
 import CategoryPage from './pages/Admin/CategoryManagement';
+import ReportPage from './pages/Admin/Report'
 
 import ScrollToTopButton from './components/Layout/ScrollToTopButton';
 
@@ -52,7 +53,7 @@ function App() {
           }>
             <Route path="borrow-rules" element={<BorrowRuleConfig />} />
             <Route path="categories" element={<CategoryPage />} />
-
+            <Route path="reports" element={<ReportPage />} />
           </Route>
 
 
