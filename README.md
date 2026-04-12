@@ -20,11 +20,8 @@ Hệ thống được thiết kế theo kiến trúc Client–Server phân tán.
 #### 1. Tạo môi trường venv và active
 #### 2. Cài thư viện và run
 cd backend <br>
-pip install -r requirements.txt <br>
+run_django.sh <br>
 <br>
-
-python manage.py makemigrations<br>
-python manage.py migrate<br>
 python manage.py runserver<br>
 (Chú ý setting database trong settings.py)
 ### Chạy Frontend (nếu dùng React) 
