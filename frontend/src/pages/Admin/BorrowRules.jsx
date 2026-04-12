@@ -1,7 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import api from '../../api/axios'; // Đảm bảo file axios đã cấu hình BaseURL và Token
-import Header from '../../components/Layout/Header';
-import Footer from '../../components/Layout/Footer';
+
 
 export default function BorrowRuleConfig() {
   const [rules, setRules] = useState({
@@ -21,7 +20,7 @@ export default function BorrowRuleConfig() {
   const fetchRules = async () => {
     try {
       const response = await api.get('/api/borrow-rules/');
-      // Vì Backend trả về 1 object duy nhất (Singleton), ta set thẳng vào state
+
       setRules(response.data);
       setLoading(false);
     } catch (error) {
@@ -41,10 +40,10 @@ export default function BorrowRuleConfig() {
     try {
       // Vì là Singleton, ta có thể gọi thẳng vào ID 1 hoặc endpoint chung
       await api.put(`/api/borrow-rules/${rules.rule_id || 1}/`, rules);
-      setMessage({ type: 'success', text: '✅ Lưu cấu hình hệ thống thành công!' });
+      setMessage({ type: 'success', text: 'Lưu cấu hình hệ thống thành công!' });
       setTimeout(() => setMessage({ type: '', text: '' }), 3000);
     } catch (error) {
-      setMessage({ type: 'danger', text: '❌ Lỗi cập nhật cấu hình. Vui lòng thử lại.' });
+      setMessage({ type: 'danger', text: 'Lỗi cập nhật cấu hình! Vui lòng thử lại.' });
     }
   };
 
@@ -52,7 +51,7 @@ export default function BorrowRuleConfig() {
 
   return (
     <div className="d-flex flex-column min-vh-100 bg-light">
-      <Header />
+
 
       <main className="container my-5 flex-grow-1">
         <div className="row justify-content-center">
@@ -122,7 +121,7 @@ export default function BorrowRuleConfig() {
         </div>
       </main>
 
-      <Footer />
+
     </div>
   );
 }

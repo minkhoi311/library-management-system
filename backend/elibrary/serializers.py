@@ -1,3 +1,4 @@
+#-*- coding: utf-8 -*-
 from django.contrib.auth import get_user_model
 from rest_framework import serializers
 from .models import (
@@ -58,14 +59,10 @@ class BookSerializer(serializers.ModelSerializer):
 
     def to_representation(self, instance):
         ret = super().to_representation(instance)
-        if instance.authors.exists():
-            ret['authors'] = [author.name for author in instance.authors.all()]
-        else:
-            ret['authors'] = 'Đang cập nhật'
-        if instance.publisher:
-            ret['publisher'] = instance.publisher.name
-        else:
-            ret['publisher'] = 'Đang cập nhật'
+        ret['authors'] = [author.name for author in instance.authors.all()] if instance.authors.exists() else None
+
+        # Nếu publisher tồn tại thì lấy tên, không thì trả về None (hoặc chuỗi không dấu)
+        ret['publisher'] = instance.publisher.name if instance.publisher else "Updating"
         return ret
 
 

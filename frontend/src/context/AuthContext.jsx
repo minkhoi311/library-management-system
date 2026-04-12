@@ -4,29 +4,29 @@ const AuthContext = createContext(null);
 
 export const AuthProvider = ({ children }) => {
   // Khởi tạo state: Kiểm tra xem trong localStorage đã có user chưa (chống mất session khi F5)
-  const [user, setUser] = useState(() => {
-    // mock dữ liệu test
-    return { 
-      username: "chi_tester", 
-      name: "Ngọc Chi", 
-      role: "READER", 
-      student_id: "21520000",
-      avatar: null 
-    };
-  /* Tạm thời comment logic cũ để test dashboard 
-    const savedUser = localStorage.getItem('user');
-    if (savedUser) {
-      try {
-        return JSON.parse(savedUser);
-      } catch (error) {
-        console.error("Dữ liệu người dùng lỗi, đang tự động dọn dẹp...");
-        localStorage.removeItem('user'); 
+   const [user, setUser] = useState(() => {
+//     // mock dữ liệu test
+//     return {
+//       username: "chi_tester",
+//       name: "Ngọc Chi",
+//       role: "READER",
+//       student_id: "21520000",
+//       avatar: null
+//     };
+
+  //Tạm thời comment logic cũ để test dashboard
+        const savedUser = localStorage.getItem('user');
+        if (savedUser) {
+          try {
+            return JSON.parse(savedUser);
+          } catch (error) {
+            console.error("Dữ liệu người dùng lỗi, đang tự động dọn dẹp...");
+            localStorage.removeItem('user');
+            return null;
+          }
+        }
         return null;
-      }
-    }
-    return null;
-    */
-  });
+    });
 
   // Hàm gọi khi đăng nhập thành công
   const login = (userData, token) => {

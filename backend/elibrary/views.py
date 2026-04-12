@@ -5,6 +5,7 @@ from rest_framework.response import Response
 from rest_framework.permissions import IsAuthenticated, AllowAny, IsAuthenticatedOrReadOnly
 from rest_framework.views import APIView
 from rest_framework.authtoken.models import Token
+from django.db.models import Count
 
 from .models import Category, Book, BorrowRecord, BorrowRule
 from .serializers import (
@@ -144,3 +145,58 @@ class BorrowRuleViewSet(viewsets.ModelViewSet):
         serializer.is_valid(raise_exception=True)
         serializer.save()
         return Response(serializer.data)
+
+class MostBorrowedAPIView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request):
+        data = (
+            BorrowRecord.objects
+            .values('book__title')
+            .annotate(borrow_count=Count('record_id'))
+            .order_by('-borrow_count')[:5]
+        )
+
+        result = [
+            {
+                "book_title": item["book__title"],
+                "borrow_count": item["borrow_count"]
+            }
+            for item in data
+        ]
+
+        return Response(result)
+
+class OverdueBooksAPIView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request):
+        data = BorrowRecord.objects.filter(status='OVERDUE')[:5]
+
+        result = [
+            {
+                "book_title": r.book.title,
+                "reader_name": r.reader.full_name,
+                "due_date": r.due_date
+            }
+            for r in data
+        ]
+
+        return Response(result)
+
+class CurrentBorrowedAPIView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request):
+        data = BorrowRecord.objects.filter(status='BORROWED')
+
+        result = [
+            {
+                "book_title": r.book.title,
+                "reader_name": r.reader.full_name,
+                "borrow_date": r.borrow_date
+            }
+            for r in data
+        ]
+
+        return Response(result)
