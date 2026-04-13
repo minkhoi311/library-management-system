@@ -1,123 +1,90 @@
-// import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
-// import "bootstrap/dist/css/bootstrap.min.css";
-// import "bootstrap/dist/js/bootstrap.bundle.min.js";
-//
-// // Import AuthProvider từ file context bạn đã tạo
-// import { AuthProvider } from './context/AuthContext';
-// import LoginPage from './pages/Login';
-// import RegisterPage from './pages/Register';
-// import Profile from './pages/Profile';
-// import BorrowRuleConfig from './pages/BorrowRules'
-// import ScrollToTopButton from './components/Layout/ScrollToTopButton';
-//
-//
-// import Home from './pages/Home';
-// import About from './pages/About';
-//
-// function App() {
-//   return (
-//     // Bọc toàn bộ BrowserRouter vào bên trong AuthProvider
-//     <AuthProvider>
-//       <BrowserRouter>
-//         <Routes>
-//
-//           {/* Trỏ đường dẫn mặc định (root) về trang Home */}
-//           <Route path="/" element={<Home />} />
-//           <Route path="/about" element={<About />} />
-//           <Route path="/login" element={<LoginPage />} />
-//           <Route path="/register" element={<RegisterPage />} />
-//           <Route path="/profile" element={<Profile />} />
-//
-//           {/* <Route path="/login" element={<LoginPage />} />
-//           <Route path="/admin" element={<AdminPage />}>
-//             <Route path="categories" element={<CategoryPage />} />
-//             <Route path="return" element={<ReturnPage />} />
-//             <Route path="borrow" element={<BorrowPage />} />
-//           </Route>
-//           <Route path="reader" element={<ReaderPage />} /> */}
-//
-//
-//         </Routes>
-//         <ScrollToTopButton />
-//       </BrowserRouter>
-//     </AuthProvider>
-//   );
-// }
-//
-// export default App;
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import "bootstrap/dist/css/bootstrap.min.css";
 import "bootstrap/dist/js/bootstrap.bundle.min.js";
 
+// --- CONTEXT & AUTH ---
 import { AuthProvider } from './context/AuthContext';
-import ProtectedRoute from './components/Auth/ProtectedRoute'; // Import component bảo vệ
+import ProtectedRoute from './components/Auth/ProtectedRoute';
 
-import LoginPage from './pages/Login';
-import RegisterPage from './pages/Register';
-import Profile from './pages/Profile';
-import Admin from './pages/Admin/AdminPage';
-import BorrowRuleConfig from './pages/Admin/BorrowRules'; // Trang cấu hình bạn vừa làm
+// --- LAYOUT ---
 import ScrollToTopButton from './components/Layout/ScrollToTopButton';
 
-import Dashboard from './pages/Dashboard';
-import SearchPage from './pages/SearchPage';
-import BookDetail from './pages/BookDetail';
+// --- PUBLIC PAGES (Ai cũng xem được) ---
 import Home from './pages/Home';
 import About from './pages/About';
+import LoginPage from './pages/Login';
+import RegisterPage from './pages/Register';
+import SearchPage from './pages/SearchPage';
+import BookDetail from './pages/BookDetail';
 
-// Giả sử bạn sẽ có thêm các trang này sau
-// import AdminDashboard from './pages/Admin/Dashboard';
-// import LibrarianPage from './pages/Librarian/Manage';
+// --- READER PAGES (Yêu cầu đăng nhập) ---
+import Profile from './pages/Profile';
+import ReaderBorrow from './pages/ReaderBorrow'; // Trang xác nhận mượn sách
+
+// --- ADMIN PAGES (Yêu cầu quyền ADMIN / LIBRARIAN) ---
+import AdminPage from './pages/Admin/AdminPage'; // Layout chính của Admin
+import BorrowRuleConfig from './pages/Admin/BorrowRules';
+import CategoryList from './pages/Admin/CategoryList';
+import Reservations  from './pages/Reservations';
+import ReturnPage from './pages/Admin/Return';
+
 
 function App() {
   return (
     <AuthProvider>
       <BrowserRouter>
         <Routes>
-          {/* --- ROUTES CÔNG KHAI --- */}
+          
+          {/* =========================================
+              1. ROUTES CÔNG KHAI (PUBLIC)
+          ========================================= */}
           <Route path="/" element={<Home />} />
           <Route path="/about" element={<About />} />
           <Route path="/login" element={<LoginPage />} />
           <Route path="/register" element={<RegisterPage />} />
+          <Route path="/search" element={<SearchPage />} />
+          <Route path="/book/:id" element={<BookDetail />} />
 
-          {/* --- ROUTES CẦN ĐĂNG NHẬP (Mọi Role) --- */}
+
+          {/* =========================================
+              2. ROUTES DÀNH CHO MỌI ĐỘC GIẢ (CẦN ĐĂNG NHẬP)
+          ========================================= */}
           <Route path="/profile" element={
             <ProtectedRoute>
               <Profile />
             </ProtectedRoute>
           } />
-
-          {/* --- ROUTES CHỈ DÀNH CHO ADMIN --- */}
-
-          <Route path="/admin/borrow-rules" element={
-            <ProtectedRoute allowedRoles={['ADMIN']}>
-              <BorrowRuleConfig />
+          <Route path="/reservations" element={<ProtectedRoute><Reservations /></ProtectedRoute>} />
+          <Route path="/borrow/:id" element={
+            <ProtectedRoute>
+              <ReaderBorrow />
             </ProtectedRoute>
           } />
 
 
+          {/* =========================================
+              3. ROUTES QUẢN TRỊ (ADMIN & LIBRARIAN)
+                 Sử dụng Outlet để render trang con
+          ========================================= */}
           <Route path="/admin" element={
-            <ProtectedRoute allowedRoles={['ADMIN']}>
-              <Admin />
+            <ProtectedRoute allowedRoles={['ADMIN', 'LIBRARIAN']}>
+              <AdminPage />
             </ProtectedRoute>
           }>
-            <Route path="borrow-rules" element={<BorrowRuleConfig />} />
-
+            {/* Các Route con này sẽ được chèn vào <Outlet /> trong AdminPage */}
+            <Route path="rules" element={<BorrowRuleConfig />} />
+            <Route path="categories" element={<CategoryList />} />
           </Route>
 
 
-          {/* --- ROUTES DÀNH CHO THỦ THƯ (Librarian) --- */}
-          {/* <Route path="/librarian/manage" element={
-            <ProtectedRoute allowedRoles={['LIBRARIAN', 'ADMIN']}>
-              <LibrarianPage />
-            </ProtectedRoute>
-          } />
-          */}
-
-          {/* Redirect nếu user vào trang không tồn tại */}
+          {/* =========================================
+              4. CATCH-ALL ROUTE (Lỗi 404)
+                 Tự động chuyển về trang chủ nếu nhập sai link
+          ========================================= */}
           <Route path="*" element={<Navigate to="/" replace />} />
 
         </Routes>
+        
         <ScrollToTopButton />
       </BrowserRouter>
     </AuthProvider>

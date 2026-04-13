@@ -1,6 +1,4 @@
 html {
-  /* Mặc định của Bootstrap là 16px. 
-     Bạn giảm xuống 14px hoặc 15px thì toàn bộ web sẽ nhỏ lại đồng đều. */
   font-size: 14.5px !important; 
 }
 

@@ -22,7 +22,7 @@ export default function AdminPage() {
   useEffect(() => {
     // Chỉ gọi API lấy sách nếu đang ở trang chủ Admin
     if (isExactAdminRoot) {
-      api.get(`api/books/?page=${currentPage}`)
+      api.get(`books/?page=${currentPage}`)
         .then(response => {
           setBooks(response.data.results || response.data);
           if (response.data.count) {

@@ -15,7 +15,7 @@ export default function Header() {
   useEffect(() => {
     // Chỉ tải danh mục nếu không phải ở trang Admin (tiết kiệm tài nguyên)
     if (!isAdminPath) {
-      api.get('api/categories/')
+      api.get('categories/')
         .then(response => {
           setCategories(response.data.results || response.data);
         })
@@ -109,17 +109,17 @@ export default function Header() {
           {user ? (
             <div className="d-flex align-items-center gap-3">
               <Link
-                to={user.role === "ADMIN" ? "/admin" : user.role === "LIBRARIAN" ? "/librarian" : "/profile"}
-                className="d-flex align-items-center text-decoration-none text-dark bg-light border rounded-pill p-1 pe-3 shadow-sm hover-bg-gray"
-              >
-                <div 
-                  className="bg-primary text-white rounded-circle d-flex align-items-center justify-content-center me-2 fw-bold text-uppercase"
-                  style={{ width: "32px", height: "32px", fontSize: "14px" }}
-                >
-                  {user.full_name ? user.full_name.charAt(0) : user.username.charAt(0)}
-                </div>
-                <span className="fw-bold small">Chào, {user.name || user.username}!</span>
-              </Link>
+              to={user.role === "ADMIN" ? "/admin" : user.role === "LIBRARIAN" ? "/librarian" : "/profile"}
+              className="d-flex align-items-center text-decoration-none text-dark bg-light border rounded-pill p-1 pe-3 shadow-sm"
+            >
+              <img
+                src={user.avatar || `https://ui-avatars.com/api/?name=U&background=0D8ABC&color=fff&size=32`}
+                alt="avatar"
+                className="rounded-circle me-2"
+                style={{ width: "32px", height: "32px", objectFit: "cover" }}
+              />
+              <span className="fw-bold small">Chào, {user.full_name || user.username}!</span>
+            </Link>
               <button className="btn btn-outline-danger btn-sm fw-bold rounded-pill px-3" onClick={handleLogout}>Đăng xuất</button>
             </div>
           ) : (

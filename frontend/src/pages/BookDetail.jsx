@@ -10,9 +10,13 @@ export default function BookDetail() {
   
   const [book, setBook] = useState(null);
   const [loading, setLoading] = useState(true);
+  
+  // State mới cho quá trình đặt trước
+  const [isReserving, setIsReserving] = useState(false);
+  const [reserveMessage, setReserveMessage] = useState(null);
 
   useEffect(() => {
-    api.get(`api/books/${id}/`)
+    api.get(`books/${id}/`)
       .then(response => {
         setBook(response.data);
         setLoading(false);
@@ -22,6 +26,31 @@ export default function BookDetail() {
         setLoading(false);
       });
   }, [id]);
+
+  const handleReserveBook = async () => {
+    if (!localStorage.getItem('access_token')) {
+      alert("Bạn cần đăng nhập để sử dụng tính năng Đặt trước sách.");
+      navigate('/login');
+      return;
+    }
+
+    setIsReserving(true);
+    setReserveMessage(null);
+
+    try {
+      await api.post('reservations/', {
+        book_id: book.book_id || book.id
+      });
+
+      setReserveMessage({ type: 'success', text: 'Đặt trước thành công! Bạn có thể xem trong danh sách Đặt trước.' });
+    } catch (error) {
+      console.error("Lỗi đặt trước sách:", error);
+      const errorMsg = error.response?.data?.detail || error.response?.data?.message || "Không thể đặt trước. Vui lòng thử lại.";
+      setReserveMessage({ type: 'danger', text: errorMsg });
+    } finally {
+      setIsReserving(false);
+    }
+  };
 
   if (loading) {
     return (
@@ -42,35 +71,34 @@ export default function BookDetail() {
         <div className="flex-grow-1 d-flex flex-column justify-content-center align-items-center">
           <div className="fs-1 mb-3">📭</div>
           <h3 className="fw-bold">Không tìm thấy sách!</h3>
-          <p className="text-muted">Cuốn sách này có thể đã bị xóa hoặc không tồn tại.</p>
-          <button onClick={() => navigate(-1)} className="btn btn-primary rounded-pill mt-2 px-4">
-            Quay lại
-          </button>
+          <button onClick={() => navigate(-1)} className="btn btn-primary rounded-pill mt-2 px-4">Quay lại</button>
         </div>
         <Footer />
       </div>
     );
   }
 
-  // Xử lý hiển thị danh sách tác giả 
-  const displayAuthors = Array.isArray(book.authors) 
-    ? book.authors.join(', ') 
-    : (book.authors);
+  const displayAuthors = Array.isArray(book.authors) ? book.authors.join(', ') : (book.authors);
 
   return (
     <div className="d-flex flex-column min-vh-100 bg-light">
       <Header />
       <main className="flex-grow-1 py-4">
         <div className="container">
-          {/* Nút quay lại */}
           <button onClick={() => navigate(-1)} className="btn btn-link text-decoration-none text-muted mb-4 px-0 hover-primary">
             <i className="fas fa-arrow-left me-2"></i> Quay lại
           </button>
 
+          {reserveMessage && (
+            <div className={`alert alert-${reserveMessage.type} alert-dismissible fade show shadow-sm`} role="alert">
+              {reserveMessage.text}
+              <button type="button" className="btn-close" onClick={() => setReserveMessage(null)}></button>
+            </div>
+          )}
+
           <div className="card border-0 shadow-sm rounded-4 overflow-hidden p-4 p-md-5 bg-white">
             <div className="row g-5">
               
-              {/* Cột Trái: Ảnh Bìa */}
               <div className="col-md-4 col-lg-3 text-center position-relative">
                 <img 
                   src={book.book_cover || 'https://via.placeholder.com/300x450?text=Chưa+có+ảnh+bìa'} 
@@ -78,7 +106,6 @@ export default function BookDetail() {
                   className="img-fluid rounded-3 shadow"
                   style={{ width: '100%', maxWidth: '280px', objectFit: 'cover' }}
                 />
-                {/* Hiển thị Huy hiệu "Hết sách" đè lên ảnh nếu avail_quantity <= 0 */}
                 {book.avail_quantity <= 0 && (
                   <div className="position-absolute top-0 start-50 translate-middle-x w-100 px-3 mt-3">
                     <span className="badge bg-danger shadow fs-6 w-100 py-2">TẠM HẾT SÁCH</span>
@@ -86,7 +113,6 @@ export default function BookDetail() {
                 )}
               </div>
 
-              {/* Cột Phải: Thông tin chi tiết */}
               <div className="col-md-8 col-lg-9 d-flex flex-column">
                 <div className="mb-2">
                   <span className="badge bg-primary-subtle text-primary rounded-pill px-3 py-2 fw-medium mb-2">
@@ -97,7 +123,6 @@ export default function BookDetail() {
                 <h2 className="fw-bold text-dark mb-1">{book.title}</h2>
                 <h5 className="text-muted mb-4">Tác giả: <span className="text-dark fw-medium">{displayAuthors}</span></h5>
                 
-                {/* Bảng thông tin chi tiết */}
                 <div className="row bg-light rounded-3 p-3 mb-4 mx-0">
                   <div className="col-sm-6 col-md-4 mb-3 mb-md-0">
                     <p className="text-muted small mb-1"><i className="fas fa-barcode me-1"></i> Mã ISBN</p>
@@ -113,7 +138,6 @@ export default function BookDetail() {
                   </div>
                 </div>
 
-                {/* Khu vực trạng thái kho sách */}
                 <div className="mb-4">
                   <h6 className="fw-bold text-dark mb-3">Tình trạng kho sách:</h6>
                   <div className="d-flex align-items-center gap-4">
@@ -132,16 +156,35 @@ export default function BookDetail() {
                   </div>
                 </div>
 
-                {/* Khu vực nút hành động */}
                 <div className="mt-auto d-flex gap-3 pt-4 border-top">
-                  <button 
-                    className="btn btn-primary btn-lg fw-bold rounded-pill px-5 shadow-sm"
-                    disabled={book.avail_quantity <= 0}
-                  >
-                    <i className="fas fa-book-reader me-2"></i>
-                    {book.avail_quantity > 0 ? 'ĐẶT MƯỢN SÁCH' : 'TẠM HẾT SÁCH'}
-                  </button>
+                  {book.avail_quantity > 0 ? (
+                    <button 
+                      className="btn btn-primary btn-lg fw-bold rounded-pill px-5 shadow-sm"
+                      onClick={() => navigate(`/borrow/${book.book_id || book.id}`)}
+                    >
+                      <i className="fas fa-book-reader me-2"></i> ĐẶT MƯỢN SÁCH
+                    </button>
+                  ) : (
+                    <button 
+                      className="btn btn-warning btn-lg fw-bold rounded-pill px-5 shadow-sm text-dark"
+                      onClick={handleReserveBook}
+                      disabled={isReserving}
+                    >
+                      {isReserving ? (
+                        <><span className="spinner-border spinner-border-sm me-2"></span> Đang xử lý...</>
+                      ) : (
+                        <><i className="fas fa-bell me-2"></i> ĐẶT TRƯỚC SÁCH</>
+                      )}
+                    </button>
+                  )}
                 </div>
+                
+                {book.avail_quantity <= 0 && (
+                  <p className="text-muted small mt-2">
+                    <i className="fas fa-info-circle me-1"></i> Sách hiện đã hết. Bạn có thể đặt trước, hệ thống sẽ giữ sách cho bạn ngay khi có người trả.
+                  </p>
+                )}
+
               </div>
             </div>
           </div>
@@ -149,10 +192,7 @@ export default function BookDetail() {
       </main>
 
       <Footer />
-      
-      <style>{`
-        .hover-primary:hover { color: #0d6efd !important; transition: color 0.2s; }
-      `}</style>
+      <style>{`.hover-primary:hover { color: #0d6efd !important; transition: color 0.2s; }`}</style>
     </div>
   );
 }

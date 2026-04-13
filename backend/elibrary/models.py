@@ -3,12 +3,11 @@ from django.contrib.auth.models import AbstractUser
 from cloudinary.models import CloudinaryField
 from django.conf import settings
 
-
 class User(AbstractUser):
     class Role(models.TextChoices):
-        READER = 'READER', 'Reader'
-        LIBRARIAN = 'LIBRARIAN', 'Librarian'
-        ADMIN = 'ADMIN', 'Admin'
+        READER = 'READER',
+        LIBRARIAN = 'LIBRARIAN',
+        ADMIN = 'ADMIN',
 
     user_id = models.AutoField(primary_key=True)
     email = models.EmailField(unique=True, max_length=100)
@@ -16,7 +15,7 @@ class User(AbstractUser):
     phone = models.CharField(max_length=15, blank=True, null=True)
     role = models.CharField(max_length=20, choices=Role.choices, default=Role.READER)
     address = models.CharField(max_length=255, blank=True, null=True)
-    avatar = CloudinaryField('avatar', blank=True, null=True)
+    avatar = models.CharField(max_length=500, blank=True, null=True)
 
     def __str__(self):
         return f"{self.username} - {self.role}"
@@ -69,9 +68,10 @@ class Book(models.Model):
 
 class BorrowRecord(models.Model):
     class RecordStatus(models.TextChoices):
-        BORROWED = 'BORROWED', 'Borrowed'
-        RETURNED = 'RETURNED', 'Returned'
-        OVERDUE = 'OVERDUE', 'Overdue'
+        UNBORROW = "UNBORROW"
+        BORROWED = 'BORROWED',
+        RETURNED = 'RETURNED',
+        OVERDUE = 'OVERDUE',
 
     record_id = models.AutoField(primary_key=True)
     reader = models.ForeignKey(User, on_delete=models.CASCADE, related_name='borrowed_records')
@@ -80,7 +80,7 @@ class BorrowRecord(models.Model):
     borrow_date = models.DateTimeField()
     due_date = models.DateTimeField()
     return_date = models.DateTimeField(blank=True, null=True)
-    status = models.CharField(max_length=20, choices=RecordStatus.choices, default=RecordStatus.BORROWED)
+    status = models.CharField(max_length=20, choices=RecordStatus.choices, default=RecordStatus.UNBORROW)
 
     def __str__(self):
         return f"Record {self.record_id}: {self.reader.username} - {self.book.title}"
@@ -88,9 +88,8 @@ class BorrowRecord(models.Model):
 
 class Reservation(models.Model):
     class ReserveStatus(models.TextChoices):
-        PENDING = 'PENDING', 'Pending'
-        FULFILLED = 'FULFILLED', 'Fulfilled'
-        CANCELED = 'CANCELED', 'Canceled'
+        PENDING = 'PENDING',
+        FULFILLED = 'FULFILLED',
 
     reservation_id = models.AutoField(primary_key=True)
     reader = models.ForeignKey(User, on_delete=models.CASCADE, related_name='reservations')

@@ -10,36 +10,57 @@ export default function LoginPage() {
   const [errorMsg, setErrorMsg] = useState('');
   
   const navigate = useNavigate();
-  const { login } = useAuth(); // Lấy hàm login từ Context
+  const { login } = useAuth();
 
   const handleLogin = async (e) => {
     e.preventDefault();
     setErrorMsg('');
     
+    // Đóng gói dữ liệu theo chuẩn form-urlencoded của OAuth2
+    const data = new URLSearchParams();
+    data.append('grant_type', 'password');
+    data.append('username', username);
+    data.append('password', password);
+    data.append('client_id', 'tjNGztWsDC24CnZb3RyjlE3YZ5lxkCFZPNdMcmz6'); // Client ID của bạn
+    data.append('client_secret', 'kcnZwseWpnxBVzvLI2Ey732YLyUxZmfPbnA4V4ukiMpt0GBt7KpHVK3nddsM9pgG9OSBxT1NopuhCLBWjJmugbV0qGI1WU2FoZRafUDfIDvZ8fEQ4Mesalhk2rWoXHVx'); // Client Secret của bạn
+
     try {
-      // Gọi API đăng nhập thực tế
-      const response = await api.post('api/login/', {
-        username: username,
-        password: password
+      // 1. Xin cấp Access Token từ Backend OAuth2
+      const response = await api.post('o/token/', data, {
+        headers: {
+          'Content-Type': 'application/x-www-form-urlencoded'
+        }
       });
 
-      const { access_token, user } = response.data;
+      const { access_token } = response.data;
       
-      // Lưu vào Context (Context sẽ lo việc lưu localStorage)
+      // 2. Dùng token vừa xin được để lấy Profile User từ Backend
+      const userResponse = await api.get('users/current-user/', {
+          headers: { 'Authorization': `Bearer ${access_token}` }
+      });
+
+      const user = userResponse.data;
+      
+      // Lưu vào Context
       login(user, access_token);
       
-      // Chuyển hướng dựa trên vai trò từ Backend trả về
+      // Chuyển hướng dựa trên vai trò
       if (user.role === 'ADMIN') {
         navigate('/admin');
       } else if (user.role === 'LIBRARIAN') {
         navigate('/librarian');
       } else {
-        navigate('/'); // Độc giả về trang chủ
+        navigate('/'); 
       }
 
     } catch (err) {
       console.error(err);
-      setErrorMsg('Tên đăng nhập hoặc mật khẩu không đúng!');
+      // Hiển thị trực tiếp lỗi do Backend OAuth2 trả về (nếu có), nếu không thì hiện lỗi mặc định
+      if (err.response && err.response.data && err.response.data.error_description) {
+        setErrorMsg(err.response.data.error_description);
+      } else {
+        setErrorMsg('Tên đăng nhập hoặc mật khẩu không đúng!');
+      }
     }
   };
 
@@ -69,7 +90,7 @@ export default function LoginPage() {
             </div>
 
             {errorMsg && (
-              <div className="alert alert-danger py-2">{errorMsg}</div>
+              <div className="alert alert-danger py-2 fw-medium small">{errorMsg}</div>
             )}
 
             <form onSubmit={handleLogin}>
@@ -90,13 +111,12 @@ export default function LoginPage() {
               <div className="mb-3 position-relative">
                 <input 
                   type={showPassword ? "text" : "password"} 
-                  className="form-control form-control-lg bg-light fs-6 border-0" 
+                  className="form-control form-control-lg bg-light fs-6 border-0 pe-5" 
                   placeholder="Mật khẩu"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   required 
                 />
-                {/* Nút Ẩn/Hiện mật khẩu (Giữ nguyên Emoji như yêu cầu) */}
                 <span 
                   className="position-absolute top-50 end-0 translate-middle-y me-3 text-secondary"
                   style={{ cursor: 'pointer', fontSize: '1.2rem', userSelect: 'none' }} 

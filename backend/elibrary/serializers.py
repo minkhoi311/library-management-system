@@ -1,34 +1,112 @@
 from django.contrib.auth import get_user_model
+import cloudinary
+from cloudinary.uploader import upload
 from rest_framework import serializers
+from django.utils import timezone
+from datetime import timedelta
 from .models import (
-    Category, Author, Publisher, Book,
-    BorrowRecord, Reservation, FineReceipt, BorrowRule
+    Category, Book, BorrowRecord, Reservation, FineReceipt, BorrowRule
 )
 
 User = get_user_model()
 
-
+# --- NHÓM 1: AUTHENTICATION & PROFILE ---
 class UserSerializer(serializers.ModelSerializer):
+    user_uuid = serializers.UUIDField(source='id', read_only=True)
+
     class Meta:
         model = User
-        fields = ['user_id', 'username', 'email', 'full_name', 'phone', 'role', 'is_active']
+        fields = ['user_uuid', 'username', 'email', 'full_name', 'phone', 'role', 'is_active', 'avatar']
 
 
+class RegisterSerializer(serializers.ModelSerializer):
+    password = serializers.CharField(write_only=True, required=True, style={'input_type': 'password'})
+    email = serializers.EmailField(required=True)
+
+    class Meta:
+        model = User
+        fields = ['username', 'email', 'password']
+
+    def validate_email(self, value):
+        if User.objects.filter(email=value).exists():
+            raise serializers.ValidationError("Email này đã được sử dụng.")
+        return value
+
+    def create(self, validated_data):
+        user = User.objects.create_user(
+            username=validated_data['username'],
+            email=validated_data['email'],
+            password=validated_data['password']
+        )
+        user.role = 'READER'
+        user.save()
+        return user
+
+
+class UserProfileUpdateSerializer(serializers.ModelSerializer):
+    avatar = serializers.ImageField(required=False, allow_null=True, write_only=True)
+
+    class Meta:
+        model = User
+        fields = ['full_name', 'phone', 'address', 'avatar']
+
+    def validate_phone(self, value):
+        if value and not value.isdigit():
+            raise serializers.ValidationError("Số điện thoại chỉ được chứa các chữ số.")
+        return value
+
+    def validate_avatar(self, file):
+        if file:
+            upload_result = upload(
+                file,
+                folder='avatars/',
+                public_id=f'user_{self.instance.user_id}',
+                overwrite=True,
+                resource_type='image',
+            )
+            return upload_result['secure_url']  # trả về URL string thay vì file
+        return None
+
+    def update(self, instance, validated_data):
+        avatar_url = validated_data.pop('avatar', None)
+        if avatar_url:
+            instance.avatar = avatar_url
+
+        # Cập nhật các field còn lại
+        return super().update(instance, validated_data)
+
+    def to_representation(self, instance):
+        ret = super().to_representation(instance)
+        ret['avatar'] = instance.avatar
+        return ret
+
+
+class ChangePasswordSerializer(serializers.Serializer):
+    old_password = serializers.CharField(required=True, write_only=True)
+    new_password = serializers.CharField(required=True, write_only=True)
+
+    def validate_old_password(self, value):
+        user = self.context['request'].user
+        if not user.check_password(value):
+            raise serializers.ValidationError("Mật khẩu cũ không chính xác.")
+        return value
+
+    def validate_new_password(self, value):
+        if len(value) < 3:
+            raise serializers.ValidationError("Mật khẩu mới phải có ít nhất 3 ký tự.")
+        return value
+
+    def save(self, **kwargs):
+        user = self.context['request'].user
+        user.set_password(self.validated_data['new_password'])
+        user.save()
+        return user
+
+
+# --- NHÓM 2: CATALOG API ---
 class CategorySerializer(serializers.ModelSerializer):
     class Meta:
         model = Category
-        fields = '__all__'
-
-
-class AuthorSerializer(serializers.ModelSerializer):
-    class Meta:
-        model = Author
-        fields = '__all__'
-
-
-class PublisherSerializer(serializers.ModelSerializer):
-    class Meta:
-        model = Publisher
         fields = '__all__'
 
 
@@ -40,39 +118,133 @@ class BookSerializer(serializers.ModelSerializer):
         model = Book
         fields = '__all__'
 
-    def get_book_cover(self, obj):
-        if obj.book_cover:
-            return obj.book_cover.url
-        return None
-
-    def get_queryset(self):
-        queryset = Book.objects.all()
-        title = self.request.query_params.get('title', None)
-        category_id = self.request.query_params.get('category', None)
-        if title:
-            queryset = queryset.filter(title__icontains=title)
-        if category_id:
-            queryset = queryset.filter(category_id=category_id)  # Dòng mới
-
-        return queryset
-
     def to_representation(self, instance):
         ret = super().to_representation(instance)
         if instance.authors.exists():
             ret['authors'] = [author.name for author in instance.authors.all()]
         else:
             ret['authors'] = 'Đang cập nhật'
-        if instance.publisher:
-            ret['publisher'] = instance.publisher.name
-        else:
-            ret['publisher'] = 'Đang cập nhật'
+
+        ret['publisher'] = instance.publisher.name if instance.publisher else 'Đang cập nhật'
         return ret
 
+    def get_book_cover(self, obj):
+        if obj.book_cover:
+            return obj.book_cover.url
+        return None
 
+
+class RequestBorrowSerializer(serializers.Serializer):
+    book_id = serializers.IntegerField(required=True)
+
+    def validate_book_id(self, value):
+        try:
+            book = Book.objects.get(pk=value)
+            if book.avail_quantity <= 0:
+                raise serializers.ValidationError("Sách này hiện đã hết trong kho.")
+            #  Kiểm tra độc giả đã có đơn đang mở chưa
+            user = self.context['request'].user
+            already_borrowed = BorrowRecord.objects.filter(
+                reader=user,
+                book=book,
+                status__in=['UNBORROW', 'BORROWED', 'OVERDUE']
+            ).exists()
+            if already_borrowed:
+                raise serializers.ValidationError("Bạn đang có đơn mượn cuốn sách này rồi.")
+
+            return value
+        except Book.DoesNotExist:
+            raise serializers.ValidationError("Không tìm thấy sách với ID này.")
+
+    def create(self, validated_data):
+        # Lấy user từ context được View truyền vào
+        user = self.context['request'].user
+        book = Book.objects.get(pk=validated_data['book_id'])
+
+        # Lấy quy định mượn (Giả sử id=1 là rule chuẩn)
+        rule = BorrowRule.objects.first()
+        max_days = rule.max_borrow_days if rule else 14
+        now = timezone.now()
+
+        # 1. Tạo record với trạng thái UNBORROW, librarian = None
+        record = BorrowRecord.objects.create(
+            reader=user,
+            librarian=None,
+            book=book,
+            borrow_date=now,
+            due_date=now + timedelta(days=max_days),
+            status='UNBORROW'
+        )
+
+        # 2. Cập nhật số lượng sách khả dụng
+        book.avail_quantity -= 1
+        book.save()
+
+        # Trả về instance vừa tạo
+        return record
+
+
+class ReservationSerializer(serializers.ModelSerializer):
+    book_title = serializers.CharField(source='book.title', read_only=True)
+    reader_name = serializers.CharField(source='reader.full_name', read_only=True)
+
+    class Meta:
+        model = Reservation
+        fields = ['reservation_id', 'book_title', 'reader_name', 'reserve_date', 'status']
+
+
+# --- 2. POST /reservations/ (Độc giả tạo đơn) ---
+class CreateReservationSerializer(serializers.Serializer):
+    book_id = serializers.IntegerField(required=True)
+
+    def validate(self, data):
+        if getattr(self.context['request'].user, 'role', '') != 'READER':
+            raise serializers.ValidationError({"detail": "Chỉ độc giả mới được đặt trước."})
+        return data
+
+    def validate_book_id(self, value):
+        book = Book.objects.filter(pk=value).first()
+        if not book:
+            raise serializers.ValidationError("Không tìm thấy sách.")
+        if book.avail_quantity > 0:
+            raise serializers.ValidationError("Sách vẫn còn trong kho, hãy mượn trực tiếp.")
+        return value
+
+    def create(self, validated_data):
+        user = self.context['request'].user
+        book = Book.objects.get(pk=validated_data['book_id'])
+
+        if Reservation.objects.filter(reader=user, book=book, status__in=['PENDING', 'READY_FOR_PICKUP']).exists():
+            raise serializers.ValidationError({"detail": "Bạn đã đặt trước cuốn sách này rồi."})
+
+        return Reservation.objects.create(reader=user, book=book, status='PENDING')
+
+
+# --- 3. PATCH /reservations/<id>/ (Thủ thư duyệt đơn) ---
+class UpdateReservationSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Reservation
+        fields = ['status']
+
+    def validate_status(self, value):
+        user = self.context['request'].user
+        instance = self.instance
+
+        # Chỉ xử lý duy nhất trường hợp Thủ thư chuyển sang READY_FOR_PICKUP
+        if value == 'READY_FOR_PICKUP':
+            if getattr(user, 'role', '') not in ['LIBRARIAN', 'ADMIN']:
+                raise serializers.ValidationError("Chỉ thủ thư mới có quyền duyệt đơn.")
+            if instance.status != 'PENDING':
+                raise serializers.ValidationError("Chỉ có thể duyệt đơn đang chờ xử lý.")
+        else:
+            raise serializers.ValidationError("Trạng thái không hợp lệ.")
+
+        return value
+
+# --- NHÓM 3: CIRCULATION API ---
 class BorrowRecordSerializer(serializers.ModelSerializer):
     book = BookSerializer(read_only=True)
     is_overdue = serializers.SerializerMethodField()
-    id = serializers.IntegerField(source='record_id', read_only=True)
 
     class Meta:
         model = BorrowRecord
@@ -82,55 +254,82 @@ class BorrowRecordSerializer(serializers.ModelSerializer):
         return obj.status == 'OVERDUE'
 
 
-class ReservationSerializer(serializers.ModelSerializer):
-    class Meta:
-        model = Reservation
-        fields = '__all__'
+class CheckoutSerializer(serializers.Serializer):
+    book_id = serializers.IntegerField(required=True)
+    reader_uuid = serializers.UUIDField(required=True)
+
+    def validate_book_id(self, value):
+        try:
+            book = Book.objects.get(id=value)
+            if book.avail_quantity <= 0:
+                raise serializers.ValidationError("Sách này hiện đã hết trong kho.")
+            return value
+        except Book.DoesNotExist:
+            raise serializers.ValidationError("Không tìm thấy sách với ID này.")
+
+    def validate_reader_uuid(self, value):
+        try:
+            user = User.objects.get(id=value, role='READER')
+            if not user.is_active:
+                raise serializers.ValidationError("Tài khoản độc giả này đã bị khóa.")
+            return value
+        except User.DoesNotExist:
+            raise serializers.ValidationError("Không tìm thấy độc giả hợp lệ.")
+
+    def create(self, validated_data):
+        book = Book.objects.get(id=validated_data['book_id'])
+        reader = User.objects.get(id=validated_data['reader_uuid'])
+        rule = BorrowRule.objects.first()
+        max_days = rule.max_borrow_days if rule else 14
+        now = timezone.now()
+
+        record = BorrowRecord.objects.create(
+            book=book,
+            reader=reader,
+            librarian=self.context['request'].user,  # Thủ thư đang thao tác
+            borrow_date=now,
+            due_date=now + timedelta(days=max_days),
+            status='BORROWED'
+        )
+        book.avail_quantity -= 1
+        book.save()
+        return record
 
 
-class FineReceiptSerializer(serializers.ModelSerializer):
-    class Meta:
-        model = FineReceipt
-        fields = '__all__'
+class CheckinSerializer(serializers.Serializer):
+    condition = serializers.ChoiceField(choices=['GOOD', 'DAMAGED', 'LOST'], required=True)
+
+    def update(self, instance, validated_data):
+        from django.utils import timezone
+
+        instance.status = 'RETURNED'
+        instance.return_date = timezone.now()
+        instance.save()
+
+        # Cộng lại số lượng sách
+        book = instance.book
+        book.avail_quantity += 1
+        book.save()
+
+        # Tính phạt nếu trễ hạn
+        if instance.return_date > instance.due_date:
+            rule = BorrowRule.objects.first()
+            if rule:
+                overdue_days = (instance.return_date.date() - instance.due_date.date()).days
+                fine_amount = overdue_days * rule.fine_per_day
+                FineReceipt.objects.get_or_create(
+                    record=instance,
+                    defaults={
+                        'amount': fine_amount,
+                        'reason': f'Trả sách trễ {overdue_days} ngày'
+                    }
+                )
+        return instance
 
 
+# --- NHÓM 6: SYSTEM RULES ---
 class BorrowRuleSerializer(serializers.ModelSerializer):
     class Meta:
         model = BorrowRule
         fields = '__all__'
         read_only_fields = ['admin']
-
-
-# --- PHẦN AUTHENTICATION & PROFILE ---
-class RegisterSerializer(serializers.ModelSerializer):
-    password = serializers.CharField(write_only=True, required=True, style={'input_type': 'password'})
-
-    class Meta:
-        model = User
-        fields = ['username', 'email', 'password', 'role']
-
-    def create(self, validated_data):
-        # Tạo user với các trường cơ bản
-        user = User.objects.create_user(
-            username=validated_data['username'],
-            email=validated_data['email'],
-            password=validated_data['password']
-        )
-        # Gán role (mặc định là READER) rồi lưu lại
-        user.role = validated_data.get('role', 'READER')
-        user.save()
-
-        return user
-
-
-class UserProfileUpdateSerializer(serializers.ModelSerializer):
-    class Meta:
-        model = User
-        fields = ['full_name', 'phone', 'address', 'avatar']
-
-    def to_representation(self, instance):
-        img = super().to_representation(instance)
-
-        if instance.avatar:
-            img['avatar'] = instance.avatar.url
-        return img

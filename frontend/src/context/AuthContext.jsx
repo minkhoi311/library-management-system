@@ -1,45 +1,38 @@
 import React, { createContext, useState, useContext } from 'react';
 
+// 1. Khởi tạo Context
 const AuthContext = createContext(null);
 
 export const AuthProvider = ({ children }) => {
-  // Khởi tạo state: Kiểm tra xem trong localStorage đã có user chưa (chống mất session khi F5)
+  // 2. Khởi tạo State đồng bộ với localStorage
+  // Dùng callback trong useState để chỉ đọc localStorage 1 lần khi load web (F5)
   const [user, setUser] = useState(() => {
-    // mock dữ liệu test
-    return { 
-      username: "chi_tester", 
-      name: "Ngọc Chi", 
-      role: "READER", 
-      student_id: "21520000",
-      avatar: null 
-    };
-  /* Tạm thời comment logic cũ để test dashboard 
     const savedUser = localStorage.getItem('user');
     if (savedUser) {
       try {
         return JSON.parse(savedUser);
       } catch (error) {
-        console.error("Dữ liệu người dùng lỗi, đang tự động dọn dẹp...");
+        console.error("Dữ liệu người dùng bị lỗi, đang tự động dọn dẹp...");
         localStorage.removeItem('user'); 
+        localStorage.removeItem('access_token'); 
         return null;
       }
     }
     return null;
-    */
   });
 
-  // Hàm gọi khi đăng nhập thành công
+  // 3. Hàm Xử lý Đăng nhập
   const login = (userData, token) => {
-    localStorage.setItem('access_token', token); // Lưu token cho axios
-    localStorage.setItem('user', JSON.stringify(userData)); // Lưu thông tin user (kèm role)
+    localStorage.setItem('access_token', token); // Lưu token cho Axios dùng
+    localStorage.setItem('user', JSON.stringify(userData)); // Lưu thông tin hiển thị
     setUser(userData); // Cập nhật state toàn cục
   };
 
-  // Hàm gọi khi đăng xuất
+  // 4. Hàm Xử lý Đăng xuất
   const logout = () => {
     localStorage.removeItem('access_token');
     localStorage.removeItem('user');
-    setUser(null);
+    setUser(null); // Xóa state
   };
 
   return (
@@ -49,5 +42,11 @@ export const AuthProvider = ({ children }) => {
   );
 };
 
-// eslint-disable-next-line react-refresh/only-export-components
-export const useAuth = () => useContext(AuthContext);
+// 5. Custom Hook để các Component khác dễ dàng gọi ra dùng
+export const useAuth = () => {
+  const context = useContext(AuthContext);
+  if (!context) {
+    throw new Error("useAuth phải được sử dụng bên trong AuthProvider");
+  }
+  return context;
+};

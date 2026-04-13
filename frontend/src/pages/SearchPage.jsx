@@ -26,7 +26,7 @@ export default function SearchPage() {
     setLoading(true);
     
     // Xây dựng đường link API linh hoạt dựa vào những gì người dùng tìm
-    let apiUrl = `api/books/?page=${currentPage}`;
+    let apiUrl = `books/?page=${currentPage}`;
     
     if (currentTitle) {
       apiUrl += `&title=${encodeURIComponent(currentTitle)}`;

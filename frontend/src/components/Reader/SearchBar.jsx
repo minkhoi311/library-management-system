@@ -12,7 +12,7 @@ const SearchBar = () => {
   const [selectedCategory, setSelectedCategory] = useState('all');
 
   useEffect(() => {
-    api.get('api/categories/')
+    api.get('categories/')
       .then(response => {
         if (response.data.results) {
           setCategories(response.data.results);

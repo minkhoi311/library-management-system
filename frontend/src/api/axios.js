@@ -1,16 +1,16 @@
 import axios from 'axios';
 
 const api = axios.create({
-  baseURL: 'http://127.0.0.1:8000/', // Thay bằng URL Django nếu khác
+  baseURL: 'http://127.0.0.1:8000/',
 });
 
-// Thêm một "Interceptor" để chặn mọi request trước khi nó được gửi đi
 api.interceptors.request.use(
   (config) => {
     const token = localStorage.getItem('access_token');
 
     if (token) {
-      config.headers['Authorization'] = `Token ${token}`;
+      // ĐÃ SỬA: Đổi từ 'Token' sang 'Bearer' cho chuẩn OAuth2
+      config.headers['Authorization'] = `Bearer ${token}`;
     }
     
     return config;
@@ -19,6 +19,7 @@ api.interceptors.request.use(
     return Promise.reject(error);
   }
 );
+
 // Xử lý khi Token hết hạn (Lỗi 401)
 api.interceptors.response.use(
   (response) => response,
@@ -32,4 +33,5 @@ api.interceptors.response.use(
     return Promise.reject(error);
   }
 );
+
 export default api;

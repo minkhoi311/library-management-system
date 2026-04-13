@@ -1,128 +1,198 @@
-from django.contrib.auth import authenticate, get_user_model
-from rest_framework import viewsets, status, generics
+from django.contrib.auth import get_user_model
+from rest_framework import viewsets, status, generics, parsers, mixins
 from rest_framework.decorators import action
 from rest_framework.response import Response
 from rest_framework.permissions import IsAuthenticated, AllowAny, IsAuthenticatedOrReadOnly
-from rest_framework.views import APIView
-from rest_framework.authtoken.models import Token
 
-from .models import Category, Book, BorrowRecord, BorrowRule
+from . import permissions
+from .models import Category, Book, BorrowRecord, BorrowRule, Reservation
 from .serializers import (
+    UserSerializer, RegisterSerializer, UserProfileUpdateSerializer, ChangePasswordSerializer,
     CategorySerializer, BookSerializer, BorrowRecordSerializer,
-    BorrowRuleSerializer, RegisterSerializer, UserProfileUpdateSerializer
+    BorrowRuleSerializer, CheckoutSerializer, CheckinSerializer, RequestBorrowSerializer, CreateReservationSerializer,
+    ReservationSerializer, UpdateReservationSerializer
+)
+from .permissions import (
+    IsLibrarianOrAdmin,
+    IsAdminOnly,
+    IsOwnerOrLibrarianOrAdmin,
+    IsReaderOnly,
 )
 
 User = get_user_model()
 
 
 # --- NHÓM 1: AUTHENTICATION & PROFILE ---
-class LoginAPIView(APIView):
-    permission_classes = [AllowAny]  # Đổi thành AllowAny cho rõ nghĩa thay vì mảng rỗng []
+class UserViewSet(viewsets.ViewSet, generics.CreateAPIView):
+    queryset = User.objects.filter(is_active=True)
+    parser_classes = [parsers.MultiPartParser, parsers.FormParser, parsers.JSONParser]
 
-    def post(self, request):
-        username = request.data.get('username')
-        password = request.data.get('password')
-        user = authenticate(username=username, password=password)
+    def get_permissions(self):
+        if self.action == 'create':
+            return [AllowAny()]
+        return [IsAuthenticated()]
 
-        if user is not None:
-            token, created = Token.objects.get_or_create(user=user)
-            return Response({
-                'access_token': token.key,
-                'user': {
-                    'id': user.pk,
-                    'username': user.username,
-                    'email': user.email,
-                    'full_name': user.full_name,
-                    'role': user.role,
-                    'phone': user.phone,
-                    'address': user.address,
-                    'avatar': user.avatar.url if user.avatar else None
-                }
-            }, status=status.HTTP_200_OK)
-        else:
-            return Response(
-                {'error': 'Tên đăng nhập hoặc mật khẩu không đúng'},
-                status=status.HTTP_401_UNAUTHORIZED
-            )
+    def get_serializer_class(self):
+        if self.action == 'create':
+            return RegisterSerializer
+        if self.action == 'current_user':
+            if self.request.method == 'PATCH':
+                return UserProfileUpdateSerializer
+            return UserSerializer
+        if self.action == 'change_password':
+            return ChangePasswordSerializer
+        return UserSerializer
 
+    @action(methods=['get', 'patch'], url_path='current-user', detail=False)
+    def current_user(self, request):
+        user = request.user
+        if request.method == 'PATCH':
+            serializer = self.get_serializer(user, data=request.data, partial=True)
+            serializer.is_valid(raise_exception=True)
+            serializer.save()
+            return Response(serializer.data, status=status.HTTP_200_OK)
+        return Response(UserSerializer(user).data, status=status.HTTP_200_OK)
 
-class RegisterAPIView(generics.CreateAPIView):
-    queryset = User.objects.all()
-    permission_classes = [AllowAny]
-    serializer_class = RegisterSerializer
+    @action(methods=['patch'], url_path='current-user/change-password', detail=False)
+    def change_password(self, request):
+        serializer = self.get_serializer(data=request.data, context={'request': request})
+        serializer.is_valid(raise_exception=True)
+        serializer.save()
+        return Response({"message": "Thay đổi mật khẩu thành công!"}, status=status.HTTP_200_OK)
 
-
-class UserProfileUpdateAPIView(generics.UpdateAPIView):
-    serializer_class = UserProfileUpdateSerializer
-    permission_classes = [IsAuthenticated]
-
-    def get_object(self):
-        return self.request.user
-
-
-# --- NHÓM 2: CATALOG API (Quản lý Sách & Danh mục) ---
+# --- NHÓM 2: CATALOG API ---
 class CategoryViewSet(viewsets.ModelViewSet):
     queryset = Category.objects.all()
     serializer_class = CategorySerializer
-    permission_classes = [IsAuthenticatedOrReadOnly]
+
+    def get_permissions(self): # Chuyển thành hàm của class, không lồng class nữa
+        if self.request.method in permissions.SAFE_METHODS:
+            return [AllowAny()]
+        return [IsAdminOnly()]
 
 
 class BookViewSet(viewsets.ModelViewSet):
-    queryset = Book.objects.all()
+    queryset = Book.objects.select_related('category', 'publisher').prefetch_related('authors').all()
     serializer_class = BookSerializer
     permission_classes = [IsAuthenticatedOrReadOnly]
 
     def get_queryset(self):
-        queryset = Book.objects.all()
-        title = self.request.query_params.get('title', None)
-        if title is not None:
+        queryset = super().get_queryset()
+        title = self.request.query_params.get('title')
+        category_id = self.request.query_params.get('category')
+
+        if title:
             queryset = queryset.filter(title__icontains=title)
+        if category_id:
+            queryset = queryset.filter(category_id=category_id)
         return queryset
 
 
-# --- NHÓM 3: CIRCULATION API (Mượn/Trả Sách) ---
-class BorrowedBooksListAPIView(generics.ListAPIView):
-    serializer_class = BorrowRecordSerializer
-    permission_classes = [IsAuthenticated]
+# --- NHÓM 3: CIRCULATION API ---
+class BorrowRecordViewSet(viewsets.ModelViewSet):
+    permission_classes = [IsOwnerOrLibrarianOrAdmin]
+
+    def get_serializer_class(self):
+        if self.action == 'checkout_book':
+            return CheckoutSerializer
+        if self.action == 'checkin_book':
+            return CheckinSerializer
+        if self.action == 'request_borrow_online':
+            return RequestBorrowSerializer
+        return BorrowRecordSerializer
 
     def get_queryset(self):
         user = self.request.user
+        queryset = BorrowRecord.objects.all()
 
-        # Thêm chốt chặn an toàn để tránh lỗi 500 AnonymousUser
-        if not user.is_authenticated:
-            return BorrowRecord.objects.none()
+        # Độc giả chỉ thấy phiếu của mình
+        if getattr(user, 'role', '') == 'READER':
+            queryset = queryset.filter(reader=user)
 
-        return BorrowRecord.objects.filter(
-            reader=user,
-            status__in=['BORROWED', 'OVERDUE']
-        ).order_by('-borrow_date')
+        status_param = self.request.query_params.get('status')
+        if status_param:
+            queryset = queryset.filter(status=status_param)
 
+        return queryset.order_by('-borrow_date')
 
-class BorrowRecordViewSet(viewsets.ModelViewSet):
-    queryset = BorrowRecord.objects.all()
-    serializer_class = BorrowRecordSerializer
-
-    @action(detail=False, methods=['post'], url_path='out')
+    @action(detail=False, methods=['post'], url_path='out', permission_classes=[IsLibrarianOrAdmin])
     def checkout_book(self, request):
-        return Response({"message": "Làm thủ tục mượn sách thành công!"}, status=status.HTTP_200_OK)
+        serializer = self.get_serializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        record = serializer.save()
+        return Response({
+            "message": "Làm thủ tục mượn sách thành công!",
+            "record_id": record.record_id
+        }, status=status.HTTP_201_CREATED)
 
-    @action(detail=False, methods=['put'], url_path='in')
-    def checkin_book(self, request):
-        return Response({"message": "Làm thủ tục trả sách thành công!"}, status=status.HTTP_200_OK)
+    @action(detail=True, methods=['put'], url_path='in', permission_classes=[IsLibrarianOrAdmin])
+    def checkin_book(self, request, pk=None):
+        record = self.get_object()
+        serializer = self.get_serializer(record, data=request.data)
+        serializer.is_valid(raise_exception=True)
+        serializer.save()
+        return Response({"message": "Làm thủ tục trả sách thành công!"}, status=status.HTTP_201_CREATED)
+
+    @action(detail=False, methods=['post'], url_path='request_borrow', permission_classes=[IsReaderOnly])
+    def request_borrow_online(self, request):
+        serializer = self.get_serializer(data=request.data, context={'request': request})
+        serializer.is_valid(raise_exception=True)
+        record = serializer.save()
+
+        return Response({
+            "message": "Yêu cầu mượn sách thành công, chờ thủ thư duyệt.",
+            "record_id": record.record_id
+        }, status=status.HTTP_201_CREATED)
 
 
-# class BorrowRuleViewSet(viewsets.ModelViewSet):
-#     queryset = BorrowRule.objects.all()
-#     serializer_class = BorrowRuleSerializer
-#
-#     def perform_create(self, serializer):
-#         serializer.save(admin=self.request.user)
-class BorrowRuleViewSet(viewsets.ModelViewSet):
-    queryset = BorrowRule.objects.all()
+class ReservationViewSet(mixins.ListModelMixin,  # GET
+                         mixins.CreateModelMixin,  # POST
+                         mixins.UpdateModelMixin,  # PATCH
+                         mixins.DestroyModelMixin,  # DELETE
+                         viewsets.GenericViewSet):
+    permission_classes = [IsOwnerOrLibrarianOrAdmin]
+    http_method_names = ['get', 'post', 'patch', 'delete']
+
+    def get_queryset(self):
+        user = self.request.user
+        queryset = Reservation.objects.select_related('book', 'reader').all()
+        if getattr(user, 'role', '') == 'READER':
+            queryset = queryset.filter(reader=user)
+        return queryset.order_by('-reserve_date')
+
+    def get_serializer_class(self):
+        if self.action == 'create':
+            return CreateReservationSerializer
+        if self.action == 'partial_update':
+            return UpdateReservationSerializer
+        return ReservationSerializer
+
+    def get_permissions(self):
+        if self.action in ['create', 'destroy']:
+            return [IsAuthenticated(), IsReaderOnly(), IsOwnerOrLibrarianOrAdmin()]
+        elif self.action == 'partial_update':
+            return [IsAuthenticated(), IsLibrarianOrAdmin()]
+        return [IsAuthenticated(), IsOwnerOrLibrarianOrAdmin()]
+
+    def destroy(self, request, *args, **kwargs):
+        instance = self.get_object()
+        if instance.status != 'PENDING':
+            return Response(
+                {"detail": "Chỉ có thể hủy đơn đang chờ xử lý."},
+                status=status.HTTP_400_BAD_REQUEST
+            )
+        instance.delete()
+        return Response({"message": "Đã hủy và xóa yêu cầu đặt trước."}, status=status.HTTP_204_NO_CONTENT)
+
+# --- NHÓM 6: SYSTEM RULES ---
+class BorrowRuleAPIView(generics.RetrieveUpdateAPIView):
     serializer_class = BorrowRuleSerializer
+    def get_permissions(self):
+        if self.request.method in permissions.SAFE_METHODS:
+            return [permissions.IsAuthenticated()]
+        return [IsAdminOnly()]
 
     def get_object(self):
-
         obj, created = BorrowRule.objects.get_or_create(pk=1, defaults={
             'max_borrow_days': 14,
             'fine_per_day': 5000,
@@ -130,17 +200,3 @@ class BorrowRuleViewSet(viewsets.ModelViewSet):
             'max_renew_days': 7
         })
         return obj
-
-    def list(self, request, *args, **kwargs):
-
-        instance = self.get_object()
-        serializer = self.get_serializer(instance)
-        return Response(serializer.data)
-
-    def create(self, request, *args, **kwargs):
-
-        instance = self.get_object()
-        serializer = self.get_serializer(instance, data=request.data, partial=True)
-        serializer.is_valid(raise_exception=True)
-        serializer.save()
-        return Response(serializer.data)

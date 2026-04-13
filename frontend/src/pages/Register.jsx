@@ -1,16 +1,15 @@
 import React, { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
-import api from '../api/axios'; // Import instance axios của bạn
+import api from '../api/axios'; 
 
 export default function RegisterPage() {
   const navigate = useNavigate();
 
-  // Bỏ trường address khỏi state
   const [formData, setFormData] = useState({
     email: '',
     username: '',
     password: '',
-    confirmPassword: ''
+    confirmPassword: '' 
   });
 
   const [errorMsg, setErrorMsg] = useState('');
@@ -25,14 +24,9 @@ export default function RegisterPage() {
     e.preventDefault();
     setErrorMsg('');
 
-    if (formData.password !== formData.confirmPassword) {
-      setErrorMsg('Mật khẩu xác nhận không trùng khớp!');
-      return;
-    }
-
     try {
-      // Bỏ address khỏi payload gửi lên API
-      const response = await api.post('api/register/', {
+      // ĐÃ CẬP NHẬT: Đổi đường dẫn từ 'register/' thành 'users/'
+      const response = await api.post('users/', {
         email: formData.email,
         username: formData.username,
         password: formData.password,
@@ -48,9 +42,10 @@ export default function RegisterPage() {
       if (err.response && err.response.data) {
         const backendError = err.response.data;
         const firstErrorKey = Object.keys(backendError)[0];
+        // Trả về lỗi trực tiếp từ backend (VD: password quá ngắn, email đã tồn tại...)
         setErrorMsg(`${firstErrorKey}: ${backendError[firstErrorKey]}`);
       } else {
-        setErrorMsg('Đăng ký thất bại. Có thể Tên đăng nhập hoặc Email đã tồn tại!');
+        setErrorMsg('Đăng ký thất bại. Vui lòng kiểm tra lại thông tin!');
       }
     }
   };
@@ -105,8 +100,6 @@ export default function RegisterPage() {
                   name="username"
                   value={formData.username}
                   onChange={handleChange}
-                  minLength="3"
-                  maxLength="20"
                   required 
                 />
               </div>
@@ -122,8 +115,6 @@ export default function RegisterPage() {
                     name="password"
                     value={formData.password}
                     onChange={handleChange}
-                    minLength="6"
-                    title="Mật khẩu phải có ít nhất 6 ký tự."
                     required 
                   />
                   <span 
@@ -144,7 +135,6 @@ export default function RegisterPage() {
                     name="confirmPassword"
                     value={formData.confirmPassword}
                     onChange={handleChange}
-                    minLength="6"
                     required 
                   />
                   <span 

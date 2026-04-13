@@ -39,28 +39,25 @@ INSTALLED_APPS = [
     'django.contrib.sessions',
     'django.contrib.messages',
     'cloudinary_storage',
-    'cloudinary',
-    'elibrary.apps.ElibraryConfig',
     'django.contrib.staticfiles',
+    'cloudinary',
     'drf_yasg',
     'corsheaders',
     'rest_framework',
-    'rest_framework.authtoken',
+    'oauth2_provider',
+    'elibrary.apps.ElibraryConfig',
 ]
 
 REST_FRAMEWORK = {
-    # 1. Bật tính năng đọc Token từ Header
-    'DEFAULT_AUTHENTICATION_CLASSES': [
-        'rest_framework.authentication.TokenAuthentication',
-        'rest_framework.authentication.SessionAuthentication',
-        'rest_framework.authentication.BasicAuthentication',
-    ],
-
-    # 2. Cấu hình phân quyền mặc định
+    # 1. Cấu hình xác thực bằng OAuth2
+    'DEFAULT_AUTHENTICATION_CLASSES': (
+        'oauth2_provider.contrib.rest_framework.OAuth2Authentication',
+    ),
+    # 2. Cấu hình phân quyền
     'DEFAULT_PERMISSION_CLASSES': [
         'rest_framework.permissions.IsAuthenticated',
     ],
-    #3. Bật phân trang
+    # 3. Bật phân trang
     'DEFAULT_PAGINATION_CLASS': 'rest_framework.pagination.PageNumberPagination',
     'PAGE_SIZE': 8,
 }
@@ -130,7 +127,7 @@ DATABASES = {
     'ENGINE': 'django.db.backends.mysql',
     'NAME': 'librarydb',
     'USER': 'root',
-    'PASSWORD': 'admin@123', #có khác mật khẩu thì đổi
+    'PASSWORD': '123456', #có khác mật khẩu thì đổi
     'HOST': 'localhost'
     }
 }
@@ -176,3 +173,6 @@ STATIC_URL = 'static/'
 # https://docs.djangoproject.com/en/5.2/ref/settings/#default-auto-field
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
+
+client_id = "tjNGztWsDC24CnZb3RyjlE3YZ5lxkCFZPNdMcmz6"
+client_secret = "kcnZwseWpnxBVzvLI2Ey732YLyUxZmfPbnA4V4ukiMpt0GBt7KpHVK3nddsM9pgG9OSBxT1NopuhCLBWjJmugbV0qGI1WU2FoZRafUDfIDvZ8fEQ4Mesalhk2rWoXHVx"

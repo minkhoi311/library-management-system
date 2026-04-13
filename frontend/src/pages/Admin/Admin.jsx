@@ -2,16 +2,14 @@ import React from 'react';
 import Header from '../../components/Layout/Header';
 import Sidebar from '../../components/Layout/Sidebar';
 import Footer from "../../components/Layout/Footer";
-import { Outlet } from "react-router-dom";
+// BỔ SUNG IMPORT CÁC HOOK BỊ THIẾU
+import { Outlet, useLocation, useNavigate } from "react-router-dom"; 
 
 import hocTap1 from "../../assets/Hoc-tap.jpg";
 import hocTap2 from "../../assets/Hoc-tap-4.jpg";
 import hocTap3 from "../../assets/Hoc-tap-5.jpg";
 
-
-
-export default function AdminPage() {
-
+export default function Admin() {
   const location = useLocation();
   const navigate = useNavigate();
 
@@ -50,13 +48,13 @@ export default function AdminPage() {
 
               <div className="carousel-inner">
                 <div className="carousel-item active">
-                  <img src={hocTap1} className="d-block w-100" />
+                  <img src={hocTap1} className="d-block w-100" alt="slide 1" />
                 </div>
                 <div className="carousel-item">
-                  <img src={hocTap2} className="d-block w-100" />
+                  <img src={hocTap2} className="d-block w-100" alt="slide 2" />
                 </div>
                 <div className="carousel-item">
-                  <img src={hocTap3} className="d-block w-100" />
+                  <img src={hocTap3} className="d-block w-100" alt="slide 3" />
                 </div>
               </div>
 
@@ -69,11 +67,12 @@ export default function AdminPage() {
             </div>
           )}
 
+          {/* Nội dung các trang con sẽ render ở đây */}
           <Outlet />
         </div>
       </div>
 
-      {/* 👇 ẨN FOOTER Ở 3 TRANG */}
+      {/* Ẩn footer ở các trang nghiệp vụ để màn hình được gọn */}
       {![
         "/admin/categories",
         "/admin/borrow",
@@ -83,4 +82,3 @@ export default function AdminPage() {
     </div>
   );
 }
-

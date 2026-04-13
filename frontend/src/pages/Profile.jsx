@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import api from '../api/axios';
-
+ 
 export default function ReaderProfile() {
   const { user, login } = useAuth();
 
@@ -12,7 +12,6 @@ export default function ReaderProfile() {
     address: user?.address || '',
   });
 
-  // --- CÁC STATE MỚI ĐỂ XỬ LÝ AVATAR ---
   const [avatarFile, setAvatarFile] = useState(null);
   const [avatarPreview, setAvatarPreview] = useState(null);
 
@@ -20,9 +19,18 @@ export default function ReaderProfile() {
   const [message, setMessage] = useState({ type: '', text: '' });
 
   useEffect(() => {
-    api.get('api/borrowed-books/')
+    api.get('borrow-records/')
       .then(response => {
-        setBorrowedBooks(response.data.results || response.data);
+        const records = response.data.results || response.data;
+        // CẬP NHẬT: Lọc ra những cuốn Đang chờ duyệt (UNBORROW), Đang mượn (BORROWED), hoặc Trễ hạn (OVERDUE)
+        const activeBooks = Array.isArray(records) 
+          ? records.filter(item => 
+              item.status === 'UNBORROW' || 
+              item.status === 'BORROWED' || 
+              item.status === 'OVERDUE'
+            )
+          : [];
+        setBorrowedBooks(activeBooks);
       })
       .catch(error => {
         console.error("Lỗi lấy danh sách sách từ Backend:", error);
@@ -33,17 +41,14 @@ export default function ReaderProfile() {
     setFormData({ ...formData, [e.target.name]: e.target.value });
   };
 
-  // --- HÀM XỬ LÝ KHI NGƯỜI DÙNG CHỌN ẢNH MỚI ---
   const handleAvatarChange = (e) => {
     const file = e.target.files[0];
     if (file) {
       setAvatarFile(file);
-      // Tạo link tạm để xem trước ảnh ngay lập tức trên giao diện
       setAvatarPreview(URL.createObjectURL(file)); 
     }
   };
 
-  // --- HÀM CẬP NHẬT PROFILE (DÙNG FORMDATA ĐỂ GỬI FILE) ---
   const handleUpdateProfile = async (e) => {
     e.preventDefault();
     setMessage({ type: '', text: '' });
@@ -58,7 +63,7 @@ export default function ReaderProfile() {
     }
 
     try {
-      const response = await api.patch('api/profile/update/', submitData, {
+      const response = await api.patch('users/current-user/', submitData, {
         headers: {
           'Content-Type': 'multipart/form-data',
         },
@@ -67,7 +72,7 @@ export default function ReaderProfile() {
       const updatedUser = { 
         ...user, 
         ...formData,
-        avatar: response.data.avatar || user.avatar 
+        avatar: response.data.avatar
       };
       
       login(updatedUser, localStorage.getItem('access_token')); 
@@ -76,13 +81,22 @@ export default function ReaderProfile() {
       setTimeout(() => setMessage({ type: '', text: '' }), 3000);
     } catch (error) {
       console.error(error);
-      setMessage({ type: 'danger', text: 'Cập nhật thất bại. Vui lòng kiểm tra lại!' });
+      if (error.response?.data?.phone) {
+        setMessage({ type: 'danger', text: error.response.data.phone[0] });
+      } else {
+        setMessage({ type: 'danger', text: 'Cập nhật thất bại. Vui lòng kiểm tra lại!' });
+      }
     }
   };
 
   const formatDate = (dateString) => {
     if (!dateString) return '';
     return new Date(dateString).toLocaleDateString('vi-VN');
+  };
+
+  const renderAuthors = (authorsData) => {
+    if (Array.isArray(authorsData)) return authorsData.join(', ');
+    return authorsData || 'Đang cập nhật';
   };
 
   return (
@@ -97,19 +111,18 @@ export default function ReaderProfile() {
       )}
 
       <div className="row g-4">
+        {/* CỘT TRÁI: THÔNG TIN CÁ NHÂN */}
         <div className="col-lg-5 col-xl-4">
           <div className="card border-0 shadow-sm rounded-4 mb-4">
             <div className="card-body p-4">
               <div className="text-center mb-4">
                 <div className="position-relative d-inline-block">
-                  {/* Ưu tiên hiện Ảnh xem trước -> Ảnh từ DB -> Ảnh mặc định */}
                   <img 
-                    src={avatarPreview || user?.avatar || 'https://ui-avatars.com/api/?name=' + (formData.full_name || 'U') + '&background=0D8ABC&color=fff&size=150'}
+                    src={user.avatar || `https://ui-avatars.com/api/?name=U&background=0D8ABC&color=fff&size=150`}
                     className="rounded-circle border border-3 border-white shadow-sm mb-3"
                     style={{ width: '110px', height: '110px', objectFit: 'cover' }}
                     alt="User Avatar"
                   />
-                  {/* Nút upload ảnh */}
                   <label className="btn btn-sm btn-primary rounded-circle position-absolute bottom-0 end-0 border border-2 border-white d-flex align-items-center justify-content-center mb-3 me-2"
                          style={{ width: '32px', height: '32px', cursor: 'pointer' }}>
                     <i className="fas fa-camera text-white" style={{ fontSize: '0.8rem' }}></i>
@@ -168,6 +181,7 @@ export default function ReaderProfile() {
           </div>
         </div>
 
+        {/* CỘT PHẢI: SÁCH ĐANG MƯỢN */}
         <div className="col-lg-7 col-xl-8">
           <div className="d-flex justify-content-between align-items-center mb-4">
             <h4 className="fw-bold text-dark m-0">📚 Sách đang mượn</h4>
@@ -178,13 +192,16 @@ export default function ReaderProfile() {
 
           {borrowedBooks.length > 0 ? (
             borrowedBooks.map((item) => (
-              <div key={item.id} className="card border-0 shadow-sm rounded-4 mb-3 overflow-hidden">
+              <div key={item.record_id || item.id} className="card border-0 shadow-sm rounded-4 mb-3 overflow-hidden">
                 <div className="row g-0">
                   <div className="col-md-3 position-relative bg-light d-flex align-items-center justify-content-center p-3">
-                    {/* ĐÃ ĐỔI cover_url THÀNH book_cover CHUẨN VỚI MODEL MỚI */}
                     <img src={item.book?.book_cover || 'https://via.placeholder.com/150x200?text=Book+Cover'} 
                          className="img-fluid rounded-3 shadow-sm" alt="Book cover" style={{ maxHeight: '140px', objectFit: 'cover' }} />
-                    {item.is_overdue ? (
+                    
+                    {/* CẬP NHẬT: Hiển thị 3 loại trạng thái */}
+                    {item.status === 'UNBORROW' || item.librarian === null ? (
+                      <span className="badge bg-warning text-dark position-absolute top-0 start-0 m-2 shadow-sm">Đang chờ duyệt</span>
+                    ) : item.status === 'OVERDUE' || item.is_overdue ? (
                       <span className="badge bg-danger position-absolute top-0 start-0 m-2 shadow-sm">Đã quá hạn</span>
                     ) : (
                       <span className="badge bg-primary position-absolute top-0 start-0 m-2 shadow-sm">Đang mượn</span>
@@ -194,10 +211,18 @@ export default function ReaderProfile() {
                   <div className="col-md-9">
                     <div className="card-body p-4 h-100 d-flex flex-column justify-content-center">
                       <h5 className="card-title fw-bold text-dark mb-2">{item.book?.title}</h5>
-                      <p className="text-muted small mb-2">Tác giả: <span className="text-dark fw-medium">{item.book?.author}</span></p>
-                      <p className="text-muted small mb-2">Ngày mượn: {formatDate(item.borrow_date)}</p>
-                      <p className={`small mb-0 ${item.is_overdue ? 'text-danger fw-bold' : 'text-muted'}`}>
-                        Hạn trả: {formatDate(item.due_date)}
+                      <p className="text-muted small mb-2">Tác giả: <span className="text-dark fw-medium">{renderAuthors(item.book?.authors)}</span></p>
+                      
+                      <p className="text-muted small mb-2">
+                        Ngày tạo đơn: <span className="text-dark fw-medium">{formatDate(item.borrow_date)}</span>
+                      </p>
+                      
+                      <p className={`small mb-0 ${(item.status === 'OVERDUE' || item.is_overdue) ? 'text-danger fw-bold' : 'text-muted'}`}>
+                        Hạn trả: {
+                          (item.status === 'BORROWED' || item.status === 'OVERDUE') 
+                            ? <span className={(item.status === 'OVERDUE' || item.is_overdue) ? '' : 'text-dark fw-medium'}>{formatDate(item.due_date)}</span> 
+                            : <span className="fst-italic">Chờ nhận sách</span>
+                        }
                       </p>
                     </div>
                   </div>
