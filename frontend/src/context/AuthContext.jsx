@@ -4,8 +4,6 @@ import React, { createContext, useState, useContext } from 'react';
 const AuthContext = createContext(null);
 
 export const AuthProvider = ({ children }) => {
-  // 2. Khởi tạo State đồng bộ với localStorage
-  // Dùng callback trong useState để chỉ đọc localStorage 1 lần khi load web (F5)
   const [user, setUser] = useState(() => {
     const savedUser = localStorage.getItem('user');
     if (savedUser) {
@@ -20,7 +18,6 @@ export const AuthProvider = ({ children }) => {
     }
     return null;
   });
-
   // 3. Hàm Xử lý Đăng nhập
   const login = (userData, token) => {
     localStorage.setItem('access_token', token); // Lưu token cho Axios dùng

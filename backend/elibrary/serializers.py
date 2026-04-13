@@ -1,3 +1,4 @@
+#-*- coding: utf-8 -*-
 from django.contrib.auth import get_user_model
 import cloudinary
 from cloudinary.uploader import upload
@@ -124,7 +125,6 @@ class BookSerializer(serializers.ModelSerializer):
             ret['authors'] = [author.name for author in instance.authors.all()]
         else:
             ret['authors'] = 'Đang cập nhật'
-
         ret['publisher'] = instance.publisher.name if instance.publisher else 'Đang cập nhật'
         return ret
 

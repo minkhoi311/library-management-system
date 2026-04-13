@@ -19,15 +19,15 @@ import BookDetail from './pages/BookDetail';
 
 // --- READER PAGES (Yêu cầu đăng nhập) ---
 import Profile from './pages/Profile';
-import ReaderBorrow from './pages/ReaderBorrow'; // Trang xác nhận mượn sách
+import ReaderBorrow from './pages/ReaderBorrow'; 
+import Reservations from './pages/Reservations';
 
 // --- ADMIN PAGES (Yêu cầu quyền ADMIN / LIBRARIAN) ---
-import AdminPage from './pages/Admin/AdminPage'; // Layout chính của Admin
+import AdminPage from './pages/Admin/AdminPage'; 
 import BorrowRuleConfig from './pages/Admin/BorrowRules';
-import CategoryList from './pages/Admin/CategoryList';
-import Reservations  from './pages/Reservations';
+import CategoryPage from './pages/Admin/CategoryManagement';
+import ReportPage from './pages/Admin/Report';
 import ReturnPage from './pages/Admin/Return';
-
 
 function App() {
   return (
@@ -45,7 +45,6 @@ function App() {
           <Route path="/search" element={<SearchPage />} />
           <Route path="/book/:id" element={<BookDetail />} />
 
-
           {/* =========================================
               2. ROUTES DÀNH CHO MỌI ĐỘC GIẢ (CẦN ĐĂNG NHẬP)
           ========================================= */}
@@ -54,13 +53,16 @@ function App() {
               <Profile />
             </ProtectedRoute>
           } />
-          <Route path="/reservations" element={<ProtectedRoute><Reservations /></ProtectedRoute>} />
+          <Route path="/reservations" element={
+            <ProtectedRoute>
+              <Reservations />
+            </ProtectedRoute>
+          } />
           <Route path="/borrow/:id" element={
             <ProtectedRoute>
               <ReaderBorrow />
             </ProtectedRoute>
           } />
-
 
           {/* =========================================
               3. ROUTES QUẢN TRỊ (ADMIN & LIBRARIAN)
@@ -71,11 +73,12 @@ function App() {
               <AdminPage />
             </ProtectedRoute>
           }>
-            {/* Các Route con này sẽ được chèn vào <Outlet /> trong AdminPage */}
-            <Route path="rules" element={<BorrowRuleConfig />} />
-            <Route path="categories" element={<CategoryList />} />
+            <Route path="borrow-rules" element={<BorrowRuleConfig />} />
+            <Route path="categories" element={<CategoryPage />} />
+            <Route path="reports" element={<ReportPage />} />
+            {/* Nếu cần route trả sách, bạn có thể mở comment ở dưới */}
+            {/* <Route path="return" element={<ReturnPage />} /> */}
           </Route>
-
 
           {/* =========================================
               4. CATCH-ALL ROUTE (Lỗi 404)

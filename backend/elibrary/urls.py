@@ -1,12 +1,13 @@
 # backend/elibrary/urls.py
 from django.urls import path, include
 from rest_framework.routers import DefaultRouter
+
 from .views import (
     UserViewSet,
     CategoryViewSet,
     BookViewSet,
     BorrowRecordViewSet,
-    BorrowRuleAPIView, ReservationViewSet
+    BorrowRuleAPIView, ReservationViewSet, MostBorrowedAPIView, OverdueBooksAPIView, CurrentBorrowedAPIView
 )
 
 # Khởi tạo Router cho các ViewSet (Tự động sinh ra các endpoint)
@@ -20,9 +21,15 @@ router.register(r'borrow-records', BorrowRecordViewSet, basename='borrow-record'
 router.register(r'reservations', ReservationViewSet, basename='reservation')
 
 urlpatterns = [
+
     # Gộp toàn bộ API từ Router
     path('', include(router.urls)),
 
     # Nhóm 6: System Rules (Duy nhất không nằm trong Router)
     path('rules/', BorrowRuleAPIView.as_view(), name='api_rules'),
+
+    path('api/reports/most-borrowed/', MostBorrowedAPIView.as_view()),
+    path('api/reports/overdue/', OverdueBooksAPIView.as_view()),
+    path('api/reports/current-borrowed/', CurrentBorrowedAPIView.as_view()),
+
 ]

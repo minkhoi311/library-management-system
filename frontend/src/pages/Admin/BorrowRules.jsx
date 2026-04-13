@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import api from '../../api/axios';
+import api from '../../api/axios'; 
 
 export default function BorrowRuleConfig() {
   const [rules, setRules] = useState({
@@ -17,7 +17,7 @@ export default function BorrowRuleConfig() {
 
   const fetchRules = async () => {
     try {
-      // SỬA URL: Gọi tới endpoint rules mới của Backend
+      // Đã sửa đường dẫn thành 'rules/' cho khớp với Backend urls.py của bạn
       const response = await api.get('rules/');
       setRules(response.data);
       setLoading(false);
@@ -34,86 +34,85 @@ export default function BorrowRuleConfig() {
   const handleSubmit = async (e) => {
     e.preventDefault();
     try {
-      // SỬA URL & METHOD: Dùng PATCH vì API View là RetrieveUpdateAPIView
-      await api.patch(`rules/`, rules);
-      setMessage({ type: 'success', text: '✅ Lưu cấu hình hệ thống thành công!' });
+      // Gọi PUT để cập nhật
+      await api.put('rules/', rules);
+      setMessage({ type: 'success', text: 'Lưu cấu hình hệ thống thành công!' });
       setTimeout(() => setMessage({ type: '', text: '' }), 3000);
     } catch (error) {
-      setMessage({ type: 'danger', text: '❌ Lỗi cập nhật cấu hình. Vui lòng thử lại.' });
+      setMessage({ type: 'danger', text: 'Lỗi cập nhật cấu hình! Vui lòng thử lại.' });
     }
   };
 
   if (loading) return <div className="text-center py-5">Đang tải dữ liệu...</div>;
 
   return (
-    // XÓA d-flex min-vh-100 vì Admin Layout đã lo việc dàn trang
-    <div className="container-fluid py-4">
-      
-      {/* ĐÃ XÓA <Header /> */}
+    <div className="d-flex flex-column min-vh-100 bg-light py-5">
+      {/* Đã bọc cấu trúc vào thẻ <main> cho chuẩn JSX */}
+      <main className="container flex-grow-1">
+        <div className="row justify-content-center">
+          <div className="col-md-10 col-lg-8">
+            <div className="card shadow border-0">
+              <div className="card-header bg-primary text-white py-3">
+                <h5 className="mb-0 text-center text-uppercase fw-bold">
+                  ⚙️ Thiết lập quy định mượn trả
+                </h5>
+              </div>
 
-      <div className="row justify-content-center">
-        <div className="col-md-10 col-lg-8">
-          <div className="card shadow border-0">
-            <div className="card-header bg-primary text-white py-3">
-              <h5 className="mb-0 text-center text-uppercase fw-bold">
-                ⚙️ Thiết lập quy định mượn trả
-              </h5>
-            </div>
-
-            <div className="card-body p-4">
-              {message.text && (
-                <div className={`alert alert-${message.type} fade show`} role="alert">
-                  {message.text}
-                </div>
-              )}
-
-              <form onSubmit={handleSubmit}>
-                <div className="mb-4">
-                  <label className="form-label fw-bold">Số ngày mượn tối đa</label>
-                  <div className="input-group">
-                    <input type="number" name="max_borrow_days" className="form-control"
-                           value={rules.max_borrow_days} onChange={handleChange} required />
-                    <span className="input-group-text">ngày</span>
+              <div className="card-body p-4">
+                {message.text && (
+                  <div className={`alert alert-${message.type} fade show`} role="alert">
+                    {message.text}
                   </div>
-                </div>
+                )}
 
-                <div className="mb-4">
-                  <label className="form-label fw-bold">Tiền phạt quá hạn/ngày</label>
-                  <div className="input-group">
-                    <input type="number" name="fine_per_day" className="form-control"
-                           value={rules.fine_per_day} onChange={handleChange} required />
-                    <span className="input-group-text">VNĐ</span>
-                  </div>
-                </div>
-
-                <hr className="my-4" />
-
-                <div className="row">
-                  <div className="col-md-6 mb-4">
-                    <label className="form-label fw-bold">Số lần gia hạn tối đa</label>
-                    <input type="number" name="max_renew_times" className="form-control"
-                           value={rules.max_renew_times} onChange={handleChange} required />
-                  </div>
-                  <div className="col-md-6 mb-4">
-                    <label className="form-label fw-bold">Số ngày mỗi lần gia hạn</label>
+                <form onSubmit={handleSubmit}>
+                  <div className="mb-4">
+                    <label className="form-label fw-bold">Số ngày mượn tối đa</label>
                     <div className="input-group">
-                      <input type="number" name="max_renew_days" className="form-control"
-                             value={rules.max_renew_days} onChange={handleChange} required />
+                      <input type="number" name="max_borrow_days" className="form-control"
+                             value={rules.max_borrow_days} onChange={handleChange} required />
                       <span className="input-group-text">ngày</span>
                     </div>
                   </div>
-                </div>
 
-                <div className="d-grid mt-3">
-                  <button type="submit" className="btn btn-primary btn-lg fw-bold shadow-sm">
-                    LƯU THAY ĐỔI
-                  </button>
-                </div>
-              </form>
+                  <div className="mb-4">
+                    <label className="form-label fw-bold">Tiền phạt quá hạn/ngày</label>
+                    <div className="input-group">
+                      <input type="number" name="fine_per_day" className="form-control"
+                             value={rules.fine_per_day} onChange={handleChange} required />
+                      <span className="input-group-text">VNĐ</span>
+                    </div>
+                  </div>
+
+                  <hr className="my-4" />
+
+                  <div className="row">
+                    <div className="col-md-6 mb-4">
+                      <label className="form-label fw-bold">Số lần gia hạn tối đa</label>
+                      <input type="number" name="max_renew_times" className="form-control"
+                             value={rules.max_renew_times} onChange={handleChange} required />
+                    </div>
+                    <div className="col-md-6 mb-4">
+                      <label className="form-label fw-bold">Số ngày mỗi lần gia hạn</label>
+                      <div className="input-group">
+                        <input type="number" name="max_renew_days" className="form-control"
+                               value={rules.max_renew_days} onChange={handleChange} required />
+                        <span className="input-group-text">ngày</span>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="d-grid mt-3">
+                    <button type="submit" className="btn btn-primary btn-lg fw-bold shadow-sm">
+                      LƯU THAY ĐỔI
+                    </button>
+                  </div>
+                </form>
+              </div>
             </div>
           </div>
         </div>
-      </div>
+      </main>
     </div>
   );
 }

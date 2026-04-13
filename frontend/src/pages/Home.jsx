@@ -46,7 +46,6 @@ const currentPage = parseInt(searchParams.get('page') || '1', 10);
       <main className="flex-grow-1 pb-5">
         <HeroBanner />
         <SearchBar />
-
         <div className="container" style={{ marginTop: '60px' }}>
           <div className="d-flex justify-content-between align-items-center mb-4">
             <h3 className="fw-bold text-dark m-0">Thư viện sách</h3>

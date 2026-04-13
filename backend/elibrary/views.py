@@ -2,7 +2,10 @@ from django.contrib.auth import get_user_model
 from rest_framework import viewsets, status, generics, parsers, mixins
 from rest_framework.decorators import action
 from rest_framework.response import Response
-from rest_framework.permissions import IsAuthenticated, AllowAny, IsAuthenticatedOrReadOnly
+from rest_framework.permissions import IsAuthenticated, AllowAny, IsAuthenticatedOrReadOnly, SAFE_METHODS
+from rest_framework.views import APIView
+from rest_framework.authtoken.models import Token
+from django.db.models import Count
 
 from . import permissions
 from .models import Category, Book, BorrowRecord, BorrowRule, Reservation
@@ -66,7 +69,7 @@ class CategoryViewSet(viewsets.ModelViewSet):
     serializer_class = CategorySerializer
 
     def get_permissions(self): # Chuyển thành hàm của class, không lồng class nữa
-        if self.request.method in permissions.SAFE_METHODS:
+        if self.request.method in SAFE_METHODS:
             return [AllowAny()]
         return [IsAdminOnly()]
 
@@ -184,11 +187,13 @@ class ReservationViewSet(mixins.ListModelMixin,  # GET
         instance.delete()
         return Response({"message": "Đã hủy và xóa yêu cầu đặt trước."}, status=status.HTTP_204_NO_CONTENT)
 
+
+
 # --- NHÓM 6: SYSTEM RULES ---
 class BorrowRuleAPIView(generics.RetrieveUpdateAPIView):
     serializer_class = BorrowRuleSerializer
     def get_permissions(self):
-        if self.request.method in permissions.SAFE_METHODS:
+        if self.request.method in SAFE_METHODS:
             return [permissions.IsAuthenticated()]
         return [IsAdminOnly()]
 
@@ -200,3 +205,68 @@ class BorrowRuleAPIView(generics.RetrieveUpdateAPIView):
             'max_renew_days': 7
         })
         return obj
+
+
+    def list(self, request, *args, **kwargs):
+        instance = self.get_object()
+        serializer = self.get_serializer(instance)
+        return Response(serializer.data)
+
+    def create(self, request, *args, **kwargs):
+        instance = self.get_object()
+        serializer = self.get_serializer(instance, data=request.data, partial=True)
+        serializer.is_valid(raise_exception=True)
+        serializer.save()
+        return Response(serializer.data)
+
+class MostBorrowedAPIView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request):
+        data = (
+            BorrowRecord.objects
+            .values('book__title')
+            .annotate(borrow_count=Count('record_id'))
+            .order_by('-borrow_count')[:5]
+        )
+
+        result = [
+            {
+                "book_title": item["book__title"],
+                "borrow_count": item["borrow_count"]
+            }
+            for item in data
+        ]
+
+        return Response(result)
+
+class OverdueBooksAPIView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request):
+        data = BorrowRecord.objects.filter(status='OVERDUE')[:5]
+
+        result = [
+            {
+                "book_title": r.book.title,
+                "reader_name": r.reader.full_name,
+                "due_date": r.due_date
+            }
+            for r in data
+        ]
+        return Response(result)
+
+class CurrentBorrowedAPIView(APIView):
+    permission_classes = [IsAuthenticated]
+    def get(self, request):
+        data = BorrowRecord.objects.filter(status='BORROWED')
+
+        result = [
+            {
+                "book_title": r.book.title,
+                "reader_name": r.reader.full_name,
+                "borrow_date": r.borrow_date
+            }
+            for r in data
+        ]
+        return Response(result)

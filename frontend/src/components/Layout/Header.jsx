@@ -60,13 +60,13 @@ export default function Header() {
               // MENU CHO ADMIN
               <>
                 <li className="nav-item">
-                  <Link className="nav-link fw-bold" to="/admin" onClick={scrollToTop}>Quản lý danh mục</Link>
+                  <Link className="nav-link fw-bold" to="categories" onClick={scrollToTop}>Quản lý danh mục</Link>
                 </li>
                 <li className="nav-item">
-                  <Link className="nav-link fw-bold" to="/admin/borrow-rules" onClick={scrollToTop}>Quy định mượn</Link>
+                  <Link className="nav-link fw-bold" to="borrow-rules" onClick={scrollToTop}>Quy định mượn</Link>
                 </li>
                 <li className="nav-item">
-                  <Link className="nav-link fw-bold" to="/reports" onClick={scrollToTop}>Thống kê</Link>
+                  <Link className="nav-link fw-bold" to="reports" onClick={scrollToTop}>Thống kê</Link>
                 </li>
               </>
             ) : (
@@ -83,10 +83,10 @@ export default function Header() {
                   <ul className="dropdown-menu border-0 shadow-sm">
                     {categories.length > 0 ? (
                       categories.map(category => (
-                        <li key={category.id}>
+                        <li key={category.category_id}>
                           <Link 
                             className="dropdown-item" 
-                            to={`/search?category=${category.category_id || category.id}`}
+                            to={`/search?category=${category.category_id}`}
                             onClick={scrollToTop}
                           >
                             {category.name}
