@@ -6,7 +6,7 @@
 ## 1. Công việc đã hoàn thành 
 | Thành viên | MSSV | Công việc | Link Commit/PR | 
 |------------|------|-----------|----------------|
-| Lê Minh Khôi | 2351050084 | Giao diện trang chủ, phân trang, phân quyền, trang login/register <br> Giao diện profile độc giả | [5ac7421] (https://github.com/minkhoi311/library-management-system/commit/5ac742152a4a10fd9733bc048a28991d4b5a0a34) |
+| Lê Minh Khôi | 2351050084 | Giao diện trang chủ, phân trang, phân quyền, trang login/register <br> Giao diện profile độc giả | [] () |
 | Hà Nguyễn Minh Thư | 2351050175 |  | []() |
 | Nguyễn Đặng Ngọc Chi | 2251010013 |  | []() |
 | Phạm Ngọc Mỹ | 1954052059 |  | [] () |

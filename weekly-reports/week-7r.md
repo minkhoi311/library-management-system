@@ -6,8 +6,8 @@
 ## 1. Công việc đã hoàn thành 
 | Thành viên | MSSV | Công việc | Link Commit/PR | 
 |------------|------|-----------|----------------|
-| Lê Minh Khôi | 2351050084 | Giao diện trang chủ, phân trang, phân quyền, trang login/register <br> Giao diện profile độc giả | [5ac7421] (https://github.com/minkhoi311/library-management-system/commit/5ac742152a4a10fd9733bc048a28991d4b5a0a34) |
-| Hà Nguyễn Minh Thư | 2351050175 |  | []() | viết bài
+| Lê Minh Khôi | 2351050084 | Chỉnh sửa lại logic của login và kiểm tra lại các api của giao diện độc giả | [b5efcf2] (https://github.com/minkhoi311/library-management-system/commit/b5efcf20034d8169e25e27f943dda87961454307) |
+| Hà Nguyễn Minh Thư | 2351050175 |  | []() |
 | Nguyễn Đặng Ngọc Chi | 2251010013 |  | []() | 
 | Phạm Ngọc Mỹ | 1954052059 |  | [] () |
 
@@ -17,11 +17,11 @@
 |----------|------------|---|
 | Phân tích yêu cầu | Đang làm | 100% |
 | Thiết kế kiến trúc | Chưa bắt đầu | 100% |
-| Backend API | Chưa bắt đầu | 80% |
-| Frontend UI | Chưa bắt đầu | 70% |
+| Backend API | Chưa bắt đầu | 99% |
+| Frontend UI | Chưa bắt đầu | 99% |
 | Docker | Chưa bắt đầu | 0% |
-| Testing | Chưa bắt đầu | 0% |
-**Tổng tiến độ: 60%**
+| Testing | Chưa bắt đầu | 40% |
+**Tổng tiến độ: 80%**
 
 ## 3. Kế hoạch tuần tới
 | Thành viên | Công việc dự kiến |
@@ -29,7 +29,7 @@
 | Phạm Ngọc Mỹ  |  |
 | Nguyễn Đặng Ngọc Chi |  |
 | Hà Nguyễn Minh Thư |  |
-| Lê Minh Khôi | |
+| Lê Minh Khôi | Triển khai kế hoạch lên docker, style lại các file project |
 
 ## 4. Khó khăn / Cần hỗ trợ
 - Nhóm vẫn còn bị hơi bỡ ngỡ khi dùng các công cụ (git/postman)

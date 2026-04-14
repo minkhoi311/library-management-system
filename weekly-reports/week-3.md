@@ -6,10 +6,10 @@
 ## 1. Công việc đã hoàn thành 
 | Thành viên | MSSV | Công việc | Link Commit/PR | 
 |------------|------|-----------|----------------|
-| Lê Minh Khôi | 2351050084 | Xác định các công nghệ cho nhóm<br>Kiểm tra các docs<br>Thiết kế API<br>Kiểm tra lại các file của Thành Viên<br>Viết các code API cơ bản (ví dụ: API lấy danh sách sách, API đăng nhập) | [830c7f3](https://github.com/minkhoi311/library-management-system/commit/830c7f3dcaea230f8796a215c4415dc6f2a16e85) |
+| Lê Minh Khôi | 2351050084 | Xác định các công nghệ cho nhóm<br>Kiểm tra các docs<br>Thiết kế API<br>Kiểm tra lại các file của Thành Viên<br>Viết các code API cơ bản (ví dụ: API lấy danh sách sách, API đăng nhập) | [830c7f3](https://github.com/minkhoi311/library-management-system/commit/830c7f3dcaea230f8796a215c4415dc6f2a16e85) <br> [9076643] (https://github.com/minkhoi311/library-management-system/commit/90766436f8a3e438aab309f03e9a41b3a9c709d4) |
 | Hà Nguyễn Minh Thư | 2351050175 | Làm giao diện trang đăng nhập, admin, phân quyền | [1b6f6b1](https://github.com/minkhoi311/library-management-system/commit/1b6f6b1f6a9add24a5389c7e801b78dedd64ab4a) |
 | Nguyễn Đặng Ngọc Chi | 2251010013 | Làm giao diện trang cho độc giả cơ bản | [469ffd7](https://github.com/minkhoi311/library-management-system/commit/469ffd7d8732c0b87ff013fb5d8bbbbcfba3fdc9) |
-| Phạm Ngọc Mỹ | 1954052059 | Làm giao diện trang thủ thư cơ bản | [3723aeb](https://github.com/minkhoi311/library-management-system/commit/3723aeb981d27463bacb840117da3a8344b209d1) |
+| Phạm Ngọc Mỹ | 1954052059 | Làm giao diện trang thủ thư cơ bản | [3723aeb] (https://github.com/minkhoi311/library-management-system/commit/3723aeb981d27463bacb840117da3a8344b209d1) |
 
 
 ## 2. Tiến độ tổng thể

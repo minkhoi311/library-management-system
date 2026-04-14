@@ -6,8 +6,8 @@
 ## 1. Công việc đã hoàn thành 
 | Thành viên | MSSV | Công việc | Link Commit/PR | 
 |------------|------|-----------|----------------|
-| Lê Minh Khôi | 2351050084 | Giao diện trang chủ, phân trang, phân quyền, trang login/register <br> Giao diện profile độc giả | [5ac7421] (https://github.com/minkhoi311/library-management-system/commit/5ac742152a4a10fd9733bc048a28991d4b5a0a34) |
-| Hà Nguyễn Minh Thư | 2351050175 |  | [aaaa]() |
+| Lê Minh Khôi | 2351050084 | Giao diện trang chủ, phân trang, phân quyền, trang login/register <br> Giao diện profile độc giả, thêm giao diện bookdetail và search page | [5ac7421] (https://github.com/minkhoi311/library-management-system/commit/5ac742152a4a10fd9733bc048a28991d4b5a0a34) <br> [6b2a098] (https://github.com/minkhoi311/library-management-system/commit/6b2a098c6bc701b733685ad6453f11b4374061b3) |
+| Hà Nguyễn Minh Thư | 2351050175 | Thêm các tính năng admin | [9fe7aad] (https://github.com/minkhoi311/library-management-system/commit/9fe7aad8e737ff6a2a04561aa9dadd4a3d91be99) |
 | Nguyễn Đặng Ngọc Chi | 2251010013 |  | [duyệt sách]() |
 | Phạm Ngọc Mỹ | 1954052059 |  | [duyệt đặt mượn] () |
 
@@ -26,10 +26,10 @@
 ## 3. Kế hoạch tuần tới
 | Thành viên | Công việc dự kiến |
 |------------|-------------------|
-| Phạm Ngọc Mỹ  |  |
-| Nguyễn Đặng Ngọc Chi |  |
-| Hà Nguyễn Minh Thư |  |
-| Lê Minh Khôi | |
+| Phạm Ngọc Mỹ  | Hoàn thành tính năng thủ thư có thể kiểm tra xem tình trạng đóng tiền phạt của độc giả |
+| Nguyễn Đặng Ngọc Chi | Hoàn thành giao diện trang thủ thử checkout book |
+| Hà Nguyễn Minh Thư | Hoàn thành xong các chức năng chính của admin |
+| Lê Minh Khôi | Hoàn thành xong cơ chế login, thay đổi password |
 
 ## 4. Khó khăn / Cần hỗ trợ
 - Nhóm vẫn còn bị hơi bỡ ngỡ khi dùng các công cụ (git/postman)
