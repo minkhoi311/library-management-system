@@ -8,6 +8,7 @@ export default function LoginPage() {
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
+  const [isLoading, setIsLoading] = useState(false);
   
   const navigate = useNavigate();
   const { login } = useAuth();
@@ -15,6 +16,7 @@ export default function LoginPage() {
   const handleLogin = async (e) => {
     e.preventDefault();
     setErrorMsg('');
+    setIsLoading(true);
     
     // Đóng gói dữ liệu theo chuẩn form-urlencoded của OAuth2
     const data = new URLSearchParams();
@@ -41,14 +43,12 @@ export default function LoginPage() {
 
       const user = userResponse.data;
       
-      // Lưu vào Context
+      // 3. Lưu vào Context
       login(user, access_token);
       
-      // Chuyển hướng dựa trên vai trò
-      if (user.role === 'ADMIN') {
+      // 4. Chuyển hướng dựa trên vai trò
+      if (user.role === 'ADMIN' || user.role === 'LIBRARIAN') {
         navigate('/admin');
-      } else if (user.role === 'LIBRARIAN') {
-        navigate('/librarian');
       } else {
         navigate('/'); 
       }
@@ -57,10 +57,17 @@ export default function LoginPage() {
       console.error(err);
       // Hiển thị trực tiếp lỗi do Backend OAuth2 trả về (nếu có), nếu không thì hiện lỗi mặc định
       if (err.response && err.response.data && err.response.data.error_description) {
-        setErrorMsg(err.response.data.error_description);
+        // Translate một số lỗi tiếng Anh mặc định của OAuth2 sang tiếng Việt
+        if (err.response.data.error_description === 'Invalid credentials given.') {
+            setErrorMsg('Tên đăng nhập hoặc mật khẩu không đúng!');
+        } else {
+            setErrorMsg(err.response.data.error_description);
+        }
       } else {
-        setErrorMsg('Tên đăng nhập hoặc mật khẩu không đúng!');
+        setErrorMsg('Đăng nhập thất bại. Vui lòng kiểm tra lại!');
       }
+    } finally {
+      setIsLoading(false);
     }
   };
 
@@ -140,8 +147,8 @@ export default function LoginPage() {
               </div>
 
               {/* Nút Submit */}
-              <button type="submit" className="btn btn-primary w-100 py-2 fs-6 fw-bold rounded-3">
-                Đăng nhập
+              <button type="submit" className="btn btn-primary w-100 py-2 fs-6 fw-bold rounded-3" disabled={isLoading}>
+                {isLoading ? 'Đang xử lý...' : 'Đăng nhập'}
               </button>
 
               {/* Đăng ký */}

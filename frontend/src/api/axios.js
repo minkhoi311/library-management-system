@@ -9,7 +9,6 @@ api.interceptors.request.use(
     const token = localStorage.getItem('access_token');
 
     if (token) {
-      // ĐÃ SỬA: Đổi từ 'Token' sang 'Bearer' cho chuẩn OAuth2
       config.headers['Authorization'] = `Bearer ${token}`;
     }
     

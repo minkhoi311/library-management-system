@@ -1,5 +1,5 @@
 #-*- coding: utf-8 -*-
-from django.contrib.auth import get_user_model
+from django.contrib.auth import get_user_model, authenticate
 import cloudinary
 from cloudinary.uploader import upload
 from rest_framework import serializers
@@ -43,6 +43,21 @@ class RegisterSerializer(serializers.ModelSerializer):
         user.save()
         return user
 
+class LoginSerializer(serializers.Serializer):
+    username = serializers.CharField(required=True)
+    password = serializers.CharField(required=True, write_only=True)
+    def validate(self, data):
+        username = data.get('username')
+        password = data.get('password')
+        # Gọi hàm authenticate ngay bên trong validate
+        user = authenticate(username=username, password=password)
+        if user is None:
+            raise serializers.ValidationError({"detail": "Tên đăng nhập hoặc mật khẩu không chính xác."})
+
+        if not user.is_active:
+            raise serializers.ValidationError({"detail": "Tài khoản của bạn đã bị khóa."})
+        data['user'] = user
+        return data
 
 class UserProfileUpdateSerializer(serializers.ModelSerializer):
     avatar = serializers.ImageField(required=False, allow_null=True, write_only=True)
@@ -142,7 +157,6 @@ class RequestBorrowSerializer(serializers.Serializer):
             book = Book.objects.get(pk=value)
             if book.avail_quantity <= 0:
                 raise serializers.ValidationError("Sách này hiện đã hết trong kho.")
-            #  Kiểm tra độc giả đã có đơn đang mở chưa
             user = self.context['request'].user
             already_borrowed = BorrowRecord.objects.filter(
                 reader=user,
@@ -157,11 +171,8 @@ class RequestBorrowSerializer(serializers.Serializer):
             raise serializers.ValidationError("Không tìm thấy sách với ID này.")
 
     def create(self, validated_data):
-        # Lấy user từ context được View truyền vào
         user = self.context['request'].user
         book = Book.objects.get(pk=validated_data['book_id'])
-
-        # Lấy quy định mượn (Giả sử id=1 là rule chuẩn)
         rule = BorrowRule.objects.first()
         max_days = rule.max_borrow_days if rule else 14
         now = timezone.now()
@@ -176,11 +187,9 @@ class RequestBorrowSerializer(serializers.Serializer):
             status='UNBORROW'
         )
 
-        # 2. Cập nhật số lượng sách khả dụng
         book.avail_quantity -= 1
         book.save()
 
-        # Trả về instance vừa tạo
         return record
 
 
@@ -220,7 +229,7 @@ class CreateReservationSerializer(serializers.Serializer):
         return Reservation.objects.create(reader=user, book=book, status='PENDING')
 
 
-# --- 3. PATCH /reservations/<id>/ (Thủ thư duyệt đơn) ---
+# --- 3. PATCH /reservations/<id>/ (Thủ thư duyệt đơn) --- Chưa làm
 class UpdateReservationSerializer(serializers.ModelSerializer):
     class Meta:
         model = Reservation
@@ -238,7 +247,6 @@ class UpdateReservationSerializer(serializers.ModelSerializer):
                 raise serializers.ValidationError("Chỉ có thể duyệt đơn đang chờ xử lý.")
         else:
             raise serializers.ValidationError("Trạng thái không hợp lệ.")
-
         return value
 
 # --- NHÓM 3: CIRCULATION API ---

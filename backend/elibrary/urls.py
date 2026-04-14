@@ -7,7 +7,8 @@ from .views import (
     CategoryViewSet,
     BookViewSet,
     BorrowRecordViewSet,
-    BorrowRuleAPIView, ReservationViewSet, MostBorrowedAPIView, OverdueBooksAPIView, CurrentBorrowedAPIView
+    BorrowRuleAPIView, ReservationViewSet, MostBorrowedAPIView, OverdueBooksAPIView, CurrentBorrowedAPIView,
+    RegisterAPIView
 )
 
 # Khởi tạo Router cho các ViewSet (Tự động sinh ra các endpoint)
@@ -23,6 +24,7 @@ router.register(r'reservations', ReservationViewSet, basename='reservation')
 urlpatterns = [
 
     # Gộp toàn bộ API từ Router
+    path('auth/register/', RegisterAPIView.as_view(), name='register'),
     path('', include(router.urls)),
 
     # Nhóm 6: System Rules (Duy nhất không nằm trong Router)

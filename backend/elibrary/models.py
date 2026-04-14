@@ -103,8 +103,8 @@ class Reservation(models.Model):
 
 class FineReceipt(models.Model):
     class FineStatus(models.TextChoices):
-        UNPAID = 'UNPAID', 'Unpaid'
-        PAID = 'PAID', 'Paid'
+        UNPAID = 'UNPAID',
+        PAID = 'PAID',
 
     fine_id = models.AutoField(primary_key=True)
 

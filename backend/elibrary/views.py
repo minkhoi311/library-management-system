@@ -1,4 +1,4 @@
-from django.contrib.auth import get_user_model
+from django.contrib.auth import get_user_model, authenticate
 from rest_framework import viewsets, status, generics, parsers, mixins
 from rest_framework.decorators import action
 from rest_framework.response import Response
@@ -10,7 +10,7 @@ from django.db.models import Count
 from . import permissions
 from .models import Category, Book, BorrowRecord, BorrowRule, Reservation
 from .serializers import (
-    UserSerializer, RegisterSerializer, UserProfileUpdateSerializer, ChangePasswordSerializer,
+    UserSerializer, RegisterSerializer, LoginSerializer, UserProfileUpdateSerializer, ChangePasswordSerializer,
     CategorySerializer, BookSerializer, BorrowRecordSerializer,
     BorrowRuleSerializer, CheckoutSerializer, CheckinSerializer, RequestBorrowSerializer, CreateReservationSerializer,
     ReservationSerializer, UpdateReservationSerializer
@@ -26,8 +26,15 @@ User = get_user_model()
 
 
 # --- NHÓM 1: AUTHENTICATION & PROFILE ---
-class UserViewSet(viewsets.ViewSet, generics.CreateAPIView):
-    queryset = User.objects.filter(is_active=True)
+
+class RegisterAPIView(generics.CreateAPIView):
+    queryset = User.objects.all()
+    serializer_class = RegisterSerializer
+    permission_classes = [AllowAny]
+
+
+# 2. VIEWSET QUẢN LÝ USER (Đăng nhập, Profile)
+class UserViewSet(viewsets.ViewSet):
     parser_classes = [parsers.MultiPartParser, parsers.FormParser, parsers.JSONParser]
 
     def get_permissions(self):
@@ -36,8 +43,6 @@ class UserViewSet(viewsets.ViewSet, generics.CreateAPIView):
         return [IsAuthenticated()]
 
     def get_serializer_class(self):
-        if self.action == 'create':
-            return RegisterSerializer
         if self.action == 'current_user':
             if self.request.method == 'PATCH':
                 return UserProfileUpdateSerializer
@@ -45,6 +50,17 @@ class UserViewSet(viewsets.ViewSet, generics.CreateAPIView):
         if self.action == 'change_password':
             return ChangePasswordSerializer
         return UserSerializer
+
+    def create(self, request):
+        # 1. Ném data cho Serializer xử lý
+        serializer = LoginSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        user = serializer.validated_data['user']
+        token, _ = Token.objects.get_or_create(user=user)
+        return Response({
+            "token": token.key,
+            "user": UserSerializer(user).data
+        }, status=status.HTTP_200_OK)
 
     @action(methods=['get', 'patch'], url_path='current-user', detail=False)
     def current_user(self, request):
@@ -186,7 +202,6 @@ class ReservationViewSet(mixins.ListModelMixin,  # GET
             )
         instance.delete()
         return Response({"message": "Đã hủy và xóa yêu cầu đặt trước."}, status=status.HTTP_204_NO_CONTENT)
-
 
 
 # --- NHÓM 6: SYSTEM RULES ---

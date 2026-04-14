@@ -35,20 +35,14 @@ class IsOwnerOrLibrarianOrAdmin(permissions.BasePermission):
     def has_object_permission(self, request, view, obj):
         user = request.user
 
-        # Quyền đọc: ai đăng nhập cũng được
         if request.method in permissions.SAFE_METHODS:
             return True
 
-        # Staff Django bypass tất cả
         if user.is_superuser or user.is_staff:
             return True
 
-        # LIBRARIAN và ADMIN được toàn quyền
         if getattr(user, "role", None) in ("LIBRARIAN", "ADMIN"):
             return True
-
-        # READER chỉ được thao tác trên record của chính mình
-        # Hỗ trợ cả BorrowRecord (reader) và Reservation (reader)
         owner = getattr(obj, "reader", None)
         return owner == user
 

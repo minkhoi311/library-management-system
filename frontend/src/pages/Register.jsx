@@ -15,6 +15,7 @@ export default function RegisterPage() {
   const [errorMsg, setErrorMsg] = useState('');
   const [showPass1, setShowPass1] = useState(false);
   const [showPass2, setShowPass2] = useState(false);
+  const [isLoading, setIsLoading] = useState(false);
 
   const handleChange = (e) => {
     setFormData({ ...formData, [e.target.name]: e.target.value });
@@ -24,9 +25,17 @@ export default function RegisterPage() {
     e.preventDefault();
     setErrorMsg('');
 
+    // Kiểm tra mật khẩu khớp nhau ở Frontend trước khi gọi API
+    if (formData.password !== formData.confirmPassword) {
+      setErrorMsg('Mật khẩu xác nhận không trùng khớp!');
+      return;
+    }
+
+    setIsLoading(true);
+
     try {
-      // ĐÃ CẬP NHẬT: Đổi đường dẫn từ 'register/' thành 'users/'
-      const response = await api.post('users/', {
+      // ĐÃ SỬA: Gọi đúng API Đăng ký của Backend
+      const response = await api.post('auth/register/', {
         email: formData.email,
         username: formData.username,
         password: formData.password,
@@ -39,7 +48,7 @@ export default function RegisterPage() {
 
     } catch (err) {
       console.error("Lỗi đăng ký:", err);
-      if (err.response && err.response.data) {
+      if (err.response?.data) {
         const backendError = err.response.data;
         const firstErrorKey = Object.keys(backendError)[0];
         // Trả về lỗi trực tiếp từ backend (VD: password quá ngắn, email đã tồn tại...)
@@ -47,6 +56,8 @@ export default function RegisterPage() {
       } else {
         setErrorMsg('Đăng ký thất bại. Vui lòng kiểm tra lại thông tin!');
       }
+    } finally {
+      setIsLoading(false);
     }
   };
 
@@ -148,8 +159,8 @@ export default function RegisterPage() {
               </div>
 
               {/* Nút Submit */}
-              <button type="submit" className="btn btn-primary w-100 py-2 fs-6 fw-bold rounded-3">
-                Đăng ký
+              <button type="submit" className="btn btn-primary w-100 py-2 fs-6 fw-bold rounded-3" disabled={isLoading}>
+                {isLoading ? 'Đang xử lý...' : 'Đăng ký'}
               </button>
 
               {/* Link Đăng nhập */}

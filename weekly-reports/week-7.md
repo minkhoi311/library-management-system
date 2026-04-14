@@ -1,0 +1,41 @@
+# Báo cáo Tuần 7
+**Tuần:** 7 (13/04/2026 - 19/04/2026)
+**Nhóm:** 2
+**Đề tài:** 1 - Hệ Thống Quản Lý Thư Viện  
+**Nhóm trưởng:** Lê Minh Khôi - 2351050084 --- 
+## 1. Công việc đã hoàn thành 
+| Thành viên | MSSV | Công việc | Link Commit/PR | 
+|------------|------|-----------|----------------|
+| Lê Minh Khôi | 2351050084 | Giao diện trang chủ, phân trang, phân quyền, trang login/register <br> Giao diện profile độc giả | [5ac7421] (https://github.com/minkhoi311/library-management-system/commit/5ac742152a4a10fd9733bc048a28991d4b5a0a34) |
+| Hà Nguyễn Minh Thư | 2351050175 |  | []() | viết bài
+| Nguyễn Đặng Ngọc Chi | 2251010013 |  | []() | 
+| Phạm Ngọc Mỹ | 1954052059 |  | [] () |
+
+
+## 2. Tiến độ tổng thể
+| Hạng mục | Trạng thái | % |
+|----------|------------|---|
+| Phân tích yêu cầu | Đang làm | 100% |
+| Thiết kế kiến trúc | Chưa bắt đầu | 100% |
+| Backend API | Chưa bắt đầu | 80% |
+| Frontend UI | Chưa bắt đầu | 70% |
+| Docker | Chưa bắt đầu | 0% |
+| Testing | Chưa bắt đầu | 0% |
+**Tổng tiến độ: 60%**
+
+## 3. Kế hoạch tuần tới
+| Thành viên | Công việc dự kiến |
+|------------|-------------------|
+| Phạm Ngọc Mỹ  |  |
+| Nguyễn Đặng Ngọc Chi |  |
+| Hà Nguyễn Minh Thư |  |
+| Lê Minh Khôi | |
+
+## 4. Khó khăn / Cần hỗ trợ
+- Nhóm vẫn còn bị hơi bỡ ngỡ khi dùng các công cụ (git/postman)
+- Nhóm vẫn hơi yếu phần code cần trao dồi thêm
+- Công nghệ frontend: reactjs và backend: django 1 số thành viên vẫn chưa vững, có thành viên chưa từng tiếp xúc
+
+
+*Ngày nộp: 12/04/2026*   
+*Xác nhận của Nhóm trưởng: Lê Minh Khôi*
