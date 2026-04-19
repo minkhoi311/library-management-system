@@ -19,8 +19,6 @@ import BookDetail from './pages/BookDetail';
 
 // --- READER PAGES (Yêu cầu đăng nhập) ---
 import Profile from './pages/Profile';
-import ReaderBorrow from './pages/ReaderBorrow'; 
-import Reservations from './pages/Reservations';
 
 // --- ADMIN PAGES (Yêu cầu quyền ADMIN / LIBRARIAN) ---
 import AdminPage from './pages/Admin/AdminPage'; 
@@ -51,16 +49,6 @@ function App() {
           <Route path="/profile" element={
             <ProtectedRoute>
               <Profile />
-            </ProtectedRoute>
-          } />
-          <Route path="/reservations" element={
-            <ProtectedRoute>
-              <Reservations />
-            </ProtectedRoute>
-          } />
-          <Route path="/borrow/:id" element={
-            <ProtectedRoute>
-              <ReaderBorrow />
             </ProtectedRoute>
           } />
 

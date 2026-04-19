@@ -2,18 +2,19 @@ import React, { useState, useEffect } from "react";
 import { Link, useNavigate, useLocation } from "react-router-dom";
 import api from './../../api/axios';
 import { useAuth } from '../../context/AuthContext';
+import { scrollToTop } from "../Layout/ScrollToTop";
+
+import { Navbar, Nav, NavDropdown, Container, Button, Image } from 'react-bootstrap';
 
 export default function Header() {
   const navigate = useNavigate();
-  const location = useLocation(); // Lấy vị trí URL hiện tại
+  const location = useLocation();
   const { user, logout } = useAuth();
   const [categories, setCategories] = useState([]);
 
-  // Kiểm tra xem có đang ở trang Admin không
   const isAdminPath = location.pathname.startsWith('/admin');
 
   useEffect(() => {
-    // Chỉ tải danh mục nếu không phải ở trang Admin (tiết kiệm tài nguyên)
     if (!isAdminPath) {
       api.get('categories/')
         .then(response => {
@@ -28,108 +29,113 @@ export default function Header() {
     navigate("/login");
   };
 
-  const scrollToTop = () => {
-    window.scrollTo({
-      top: 0,
-      behavior: 'smooth'
-    });
-  };
-
   return (
-    <nav className="navbar navbar-expand-lg navbar-light bg-white shadow-sm sticky-top">
-      <div className="container">
-
-        {/* Logo - Nếu là Admin thì trỏ về /admin, ngược lại trỏ về / */}
-        <Link 
-          className="navbar-brand fw-bold text-primary d-flex align-items-center" 
+    <Navbar bg="white" expand="lg" className="shadow-sm sticky-top">
+      <Container>
+        
+        <Navbar.Brand 
+          as={Link} 
           to={isAdminPath ? "/admin" : "/"} 
           onClick={scrollToTop}
+          className="fw-bold text-primary d-flex align-items-center"
         >
           <span className="fs-3 me-2">📚</span>
           {isAdminPath ? "ADMIN PAGE" : "THƯ VIỆN XYZ"}
-        </Link>
+        </Navbar.Brand>
 
-        <button className="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mynavbar">
-          <span className="navbar-toggler-icon"></span>
-        </button>
+        <Navbar.Toggle aria-controls="basic-navbar-nav" />
 
-        <div className="collapse navbar-collapse" id="mynavbar">
-          <ul className="navbar-nav me-auto gap-lg-4 ms-lg-4 mb-2 mb-lg-0">
-            {/* --- MENU THAY ĐỔI DỰA TRÊN ĐƯỜNG DẪN --- */}
+        {/* NỘI DUNG COLLAPSE MENU */}
+        <Navbar.Collapse id="basic-navbar-nav">
+          <Nav className="me-auto gap-lg-4 ms-lg-4 mb-2 mb-lg-0">
+            
             {isAdminPath ? (
               // MENU CHO ADMIN
               <>
-                <li className="nav-item">
-                  <Link className="nav-link fw-bold" to="categories" onClick={scrollToTop}>Quản lý danh mục</Link>
-                </li>
-                <li className="nav-item">
-                  <Link className="nav-link fw-bold" to="borrow-rules" onClick={scrollToTop}>Quy định mượn</Link>
-                </li>
-                <li className="nav-item">
-                  <Link className="nav-link fw-bold" to="reports" onClick={scrollToTop}>Thống kê</Link>
-                </li>
+                <Nav.Link as={Link} to="categories" onClick={scrollToTop} className="fw-bold">
+                  Quản lý danh mục
+                </Nav.Link>
+                <Nav.Link as={Link} to="borrow-rules" onClick={scrollToTop} className="fw-bold">
+                  Quy định mượn
+                </Nav.Link>
+                <Nav.Link as={Link} to="reports" onClick={scrollToTop} className="fw-bold">
+                  Thống kê
+                </Nav.Link>
               </>
             ) : (
-              // MENU CHO NGƯỜI DÙNG (HOME)
+              // MENU CHO ĐỘC GIẢ (HOME)
               <>
-                <li className="nav-item">
-                  <Link className="nav-link fw-bold text-dark" to="/" onClick={scrollToTop}>Trang chủ</Link>
-                </li>
-                <li className="nav-item">
-                  <Link className="nav-link fw-bold" to="/search" onClick={scrollToTop}>Tra cứu sách</Link>
-                </li>
-                <li className="nav-item dropdown">
-                  <a className="nav-link dropdown-toggle fw-bold" href="#" role="button" data-bs-toggle="dropdown">Danh mục</a>
-                  <ul className="dropdown-menu border-0 shadow-sm">
-                    {categories.length > 0 ? (
-                      categories.map(category => (
-                        <li key={category.category_id}>
-                          <Link 
-                            className="dropdown-item" 
-                            to={`/search?category=${category.category_id}`}
-                            onClick={scrollToTop}
-                          >
-                            {category.name}
-                          </Link>
-                        </li>
-                      ))
-                    ) : (
-                      <li><span className="dropdown-item text-muted">Đang tải...</span></li>
-                    )}
-                  </ul>
-                </li>
-                <li className="nav-item">
-                  <Link className="nav-link fw-bold" to="/about" onClick={scrollToTop}>Về chúng tôi</Link>
-                </li>
+                <Nav.Link as={Link} to="/" onClick={scrollToTop} className="fw-bold text-dark">
+                  Trang chủ
+                </Nav.Link>
+                <Nav.Link as={Link} to="/search" onClick={scrollToTop} className="fw-bold">
+                  Tra cứu sách
+                </Nav.Link>
+                
+                {/* DROPDOWN MENU DANH MỤC */}
+                <NavDropdown title="Danh mục" id="basic-nav-dropdown" className="fw-bold">
+                  {categories.length > 0 ? (
+                    categories.map(category => (
+                      <NavDropdown.Item 
+                        key={category.id || category.category_id} 
+                        as={Link} 
+                        to={`/search?category=${category.id || category.category_id}`}
+                        onClick={scrollToTop}
+                      >
+                        {category.name}
+                      </NavDropdown.Item>
+                    ))
+                  ) : (
+                    <NavDropdown.Item disabled>Đang tải...</NavDropdown.Item>
+                  )}
+                </NavDropdown>
+
+                <Nav.Link as={Link} to="/about" onClick={scrollToTop} className="fw-bold">
+                  Về chúng tôi
+                </Nav.Link>
               </>
             )}
-          </ul>
+          </Nav>
 
-          {/* Khu vực Xác thực */}
+          {/* KHU VỰC XÁC THỰC (USER INFO / LOGIN / REGISTER) */}
           {user ? (
             <div className="d-flex align-items-center gap-3">
               <Link
-              to={user.role === "ADMIN" ? "/admin" : user.role === "LIBRARIAN" ? "/librarian" : "/profile"}
-              className="d-flex align-items-center text-decoration-none text-dark bg-light border rounded-pill p-1 pe-3 shadow-sm"
-            >
-              <img
-                src={user.avatar || `https://ui-avatars.com/api/?name=U&background=0D8ABC&color=fff&size=32`}
-                alt="avatar"
-                className="rounded-circle me-2"
-                style={{ width: "32px", height: "32px", objectFit: "cover" }}
-              />
-              <span className="fw-bold small">Chào, {user.full_name || user.username}!</span>
-            </Link>
-              <button className="btn btn-outline-danger btn-sm fw-bold rounded-pill px-3" onClick={handleLogout}>Đăng xuất</button>
+                to={user.role === "ADMIN" ? "/admin" : user.role === "LIBRARIAN" ? "/librarian" : "/profile"}
+                className="d-flex align-items-center text-decoration-none text-dark bg-light border rounded-pill p-1 pe-3 shadow-sm"
+              >
+                <Image
+                  src={user.avatar || `https://ui-avatars.com/api/?name=U&background=0D8ABC&color=fff&size=32`}
+                  alt="avatar"
+                  roundedCircle
+                  className="me-2"
+                  style={{ width: "32px", height: "32px", objectFit: "cover" }}
+                />
+                <span className="fw-bold small">Chào, {user.full_name || user.username}!</span>
+              </Link>
+              
+              <Button 
+                variant="outline-danger" 
+                size="sm" 
+                className="fw-bold rounded-pill px-3" 
+                onClick={handleLogout}
+              >
+                Đăng xuất
+              </Button>
             </div>
           ) : (
             <div className="d-flex align-items-center mt-3 mt-lg-0 gap-3">
-              <Link to="/login" className="text-dark fw-bold text-decoration-none" onClick={scrollToTop}>Đăng nhập</Link>
-              <Link to="/register" className="btn btn-primary fw-bold rounded-pill px-4" onClick={scrollToTop}>Đăng ký</Link>
+              <Link to="/login" className="text-dark fw-bold text-decoration-none" onClick={scrollToTop}>
+                Đăng nhập
+              </Link>
+              <Link to="/register" className="btn btn-primary fw-bold rounded-pill px-4" onClick={scrollToTop}>
+                Đăng ký
+              </Link>
             </div>
           )}
-        </div>
-      </div>
-    </nav>
+        </Navbar.Collapse>
+
+      </Container>
+    </Navbar>
   );
 }

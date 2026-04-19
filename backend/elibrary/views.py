@@ -34,7 +34,7 @@ class RegisterAPIView(generics.CreateAPIView):
 
 
 # 2. VIEWSET QUẢN LÝ USER (Đăng nhập, Profile)
-class UserViewSet(viewsets.ViewSet):
+class UserViewSet(viewsets.GenericViewSet):
     parser_classes = [parsers.MultiPartParser, parsers.FormParser, parsers.JSONParser]
 
     def get_permissions(self):
@@ -108,7 +108,9 @@ class BookViewSet(viewsets.ModelViewSet):
 
 
 # --- NHÓM 3: CIRCULATION API ---
-class BorrowRecordViewSet(viewsets.ModelViewSet):
+class BorrowRecordViewSet(mixins.ListModelMixin,       # Giữ lại GET /borrow-records/
+                          mixins.RetrieveModelMixin,   # Giữ lại GET /borrow-records/{id}/
+                          viewsets.GenericViewSet):
     permission_classes = [IsOwnerOrLibrarianOrAdmin]
 
     def get_serializer_class(self):
@@ -116,7 +118,7 @@ class BorrowRecordViewSet(viewsets.ModelViewSet):
             return CheckoutSerializer
         if self.action == 'checkin_book':
             return CheckinSerializer
-        if self.action == 'request_borrow_online':
+        if self.action == 'request_borrow':
             return RequestBorrowSerializer
         return BorrowRecordSerializer
 
@@ -153,7 +155,7 @@ class BorrowRecordViewSet(viewsets.ModelViewSet):
         return Response({"message": "Làm thủ tục trả sách thành công!"}, status=status.HTTP_201_CREATED)
 
     @action(detail=False, methods=['post'], url_path='request_borrow', permission_classes=[IsReaderOnly])
-    def request_borrow_online(self, request):
+    def request_borrow(self, request):
         serializer = self.get_serializer(data=request.data, context={'request': request})
         serializer.is_valid(raise_exception=True)
         record = serializer.save()

@@ -1,41 +1,38 @@
 import React, { useState, useEffect } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import Header from './../components/Layout/Header';
 import Footer from './../components/Layout/Footer';
 import HeroBanner from './../components/Reader/HeroBanner';
 import SearchBar from './../components/Reader/SearchBar';
 import BookCard from './../components/Reader/BookCard';
-import Paginator from './../components/Layout/Paginator'; // Import Paginator mới tạo
+import Paginator from './../components/Layout/Paginator'; 
 import api from './../api/axios';
-import { useSearchParams } from 'react-router-dom';
+
+// IMPORT COMPONENT TỪ REACT-BOOTSTRAP
+import { Container, Row, Col } from 'react-bootstrap';
 
 export default function Home() {
   const [books, setBooks] = useState([]);
   
-  // Các state mới cho phân trang
   const [searchParams, setSearchParams] = useSearchParams();
-const currentPage = parseInt(searchParams.get('page') || '1', 10);
+  const currentPage = parseInt(searchParams.get('page') || '1', 10);
   const [totalPages, setTotalPages] = useState(1);
-  const PAGE_SIZE = 8; // Phải khớp với PAGE_SIZE trong Django settings
+  const PAGE_SIZE = 8; 
 
   useEffect(() => {
-    // Thêm tham số ?page= vào URL để gọi đúng trang
     api.get(`books/?page=${currentPage}`) 
       .then(response => {
-        // LƯU Ý: Khi dùng Pagination của DRF, dữ liệu mảng nằm trong response.data.results
         setBooks(response.data.results || response.data); 
         
-        // Tính tổng số trang
         if (response.data.count) {
           setTotalPages(Math.ceil(response.data.count / PAGE_SIZE));
         }
       })
       .catch(error => console.error("Lỗi lấy danh sách sách:", error));
-  }, [currentPage]); // Re-run effect này mỗi khi currentPage thay đổi
+  }, [currentPage]);
 
-  // Hàm xử lý khi người dùng bấm chuyển trang
   const handlePageChange = (pageNumber) => {
     setSearchParams({ page: pageNumber });
-    // Tùy chọn: Cuộn mượt mà lên phần Danh sách sách khi chuyển trang
     window.scrollTo({ top: 400, behavior: 'smooth' }); 
   };
 
@@ -46,27 +43,32 @@ const currentPage = parseInt(searchParams.get('page') || '1', 10);
       <main className="flex-grow-1 pb-5">
         <HeroBanner />
         <SearchBar />
-        <div className="container" style={{ marginTop: '60px' }}>
+        
+        {/* DÙNG CONTAINER THAY CHO <div className="container"> */}
+        <Container style={{ marginTop: '60px' }}>
           <div className="d-flex justify-content-between align-items-center mb-4">
             <h3 className="fw-bold text-dark m-0">Thư viện sách</h3>
           </div>
 
-          <div className="row row-cols-1 row-cols-sm-2 row-cols-md-3 row-cols-lg-4 g-4">
+          {/* DÙNG ROW & COL CỦA BOOTSTRAP ĐỂ CHIA LƯỚI RESPONSIVE */}
+          <Row xs={1} sm={2} md={3} lg={4} className="g-4">
             {books.map((book) => (
-              <div className="col" key={book.book_id}> 
+              <Col key={book.book_id || book.id}> 
+                {/* Vì BookCard đã tự chứa Hook xử lý click mượn sách, ta chỉ cần truyền book vào */}
                 <BookCard book={book} />
-              </div>
+              </Col>
             ))}
-          </div>
+          </Row>
 
-          {/* CHÈN COMPONENT PHÂN TRANG VÀO ĐÂY */}
-          <Paginator 
-            currentPage={currentPage} 
-            totalPages={totalPages} 
-            onPageChange={handlePageChange} 
-          />
+          <div className="mt-4">
+            <Paginator 
+              currentPage={currentPage} 
+              totalPages={totalPages} 
+              onPageChange={handlePageChange} 
+            />
+          </div>
           
-        </div>
+        </Container>
       </main>
 
       <Footer />

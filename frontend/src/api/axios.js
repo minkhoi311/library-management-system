@@ -27,7 +27,7 @@ api.interceptors.response.use(
       console.warn("Phiên đăng nhập hết hạn!");
       localStorage.removeItem('access_token');
       localStorage.removeItem('user');
-      window.location.href = '/login'; // Chuyển hướng về trang login
+      window.location.href = '/login';
     }
     return Promise.reject(error);
   }
