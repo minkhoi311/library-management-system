@@ -1,35 +1,32 @@
 import React, { createContext, useState, useContext } from 'react';
 
-// 1. Khởi tạo Context
 const AuthContext = createContext(null);
 
 export const AuthProvider = ({ children }) => {
+  // đọc localStorage
   const [user, setUser] = useState(() => {
-    const savedUser = localStorage.getItem('user');
-    if (savedUser) {
-      try {
-        return JSON.parse(savedUser);
-      } catch (error) {
-        console.error("Dữ liệu người dùng bị lỗi, đang tự động dọn dẹp...");
-        localStorage.removeItem('user'); 
-        localStorage.removeItem('access_token'); 
-        return null;
-      }
+    try {
+      const savedUser = localStorage.getItem('user');
+      return savedUser ? JSON.parse(savedUser) : null;
+    } catch {
+      localStorage.removeItem('user'); 
+      localStorage.removeItem('access_token'); 
+      return null;
     }
-    return null;
   });
-  // 3. Hàm Xử lý Đăng nhập
+
+  // 2. Hàm login
   const login = (userData, token) => {
-    localStorage.setItem('access_token', token); // Lưu token cho Axios dùng
-    localStorage.setItem('user', JSON.stringify(userData)); // Lưu thông tin hiển thị
-    setUser(userData); // Cập nhật state toàn cục
+    localStorage.setItem('access_token', token);
+    localStorage.setItem('user', JSON.stringify(userData));
+    setUser(userData);
   };
 
-  // 4. Hàm Xử lý Đăng xuất
+  // 3. Hàm logout
   const logout = () => {
     localStorage.removeItem('access_token');
     localStorage.removeItem('user');
-    setUser(null); // Xóa state
+    setUser(null);
   };
 
   return (
@@ -39,11 +36,9 @@ export const AuthProvider = ({ children }) => {
   );
 };
 
-// 5. Custom Hook để các Component khác dễ dàng gọi ra dùng
+// 4. Custom Hook để sử dụng AuthContext dễ dàng hơn
 export const useAuth = () => {
   const context = useContext(AuthContext);
-  if (!context) {
-    throw new Error("useAuth phải được sử dụng bên trong AuthProvider");
-  }
+  if (!context) throw new Error("useAuth phải được bọc trong AuthProvider");
   return context;
 };

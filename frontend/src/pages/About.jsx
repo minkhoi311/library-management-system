@@ -1,15 +1,16 @@
 import React from 'react';
 import Header from './../components/Layout/Header';
 import Footer from './../components/Layout/Footer';
+import { Container, Row, Col, Card, Image, Button } from 'react-bootstrap';
 
 export default function About() {
- 
+  
   const teamMembers = [
     {
       id: 1,
       name: "Nguyễn Văn A",
       role: "Trưởng ban Quản trị",
-      avatar: "https://res.cloudinary.com/desvczltb/image/upload/v1764835262/kenny-eliason-1-aA2Fadydc-unsplash_ckv1kf.jpg" // Có thể thay ảnh thật
+      avatar: "https://res.cloudinary.com/desvczltb/image/upload/v1764835262/kenny-eliason-1-aA2Fadydc-unsplash_ckv1kf.jpg" 
     },
     {
       id: 2,
@@ -27,17 +28,20 @@ export default function About() {
 
   return (
     <main className="flex-grow-1">
-     <Header />
+      <Header />
+      
       {/* SECTION 1: CÂU CHUYỆN THƯ VIỆN */}
       <section className="py-5">
-        <div className="container py-lg-5">
-          <div className="row align-items-center g-5">
-            <div className="col-lg-6">
+        <Container className="py-lg-5">
+          <Row className="align-items-center g-5">
+            <Col lg={6}>
               <div className="position-relative ps-4 pt-4">
-                <img 
+                {/* Sử dụng component Image của react-bootstrap */}
+                <Image 
                   src="https://images.unsplash.com/photo-1507842217343-583bb7270b66?q=80&w=1000&auto=format&fit=crop" 
-                  className="img-fluid rounded-4 shadow-lg position-relative z-1" 
+                  className="rounded-4 shadow-lg position-relative z-1" 
                   alt="Thư Viện XYZ" 
+                  fluid
                   style={{ objectFit: 'cover', height: '400px', width: '100%' }}
                 />
                 <div 
@@ -45,9 +49,9 @@ export default function About() {
                   style={{ zIndex: 0, transform: "translate(-20px, -20px)" }}
                 ></div>
               </div>
-            </div>
+            </Col>
 
-            <div className="col-lg-6">
+            <Col lg={6}>
               <span className="text-primary fw-bold text-uppercase ls-1">Câu chuyện của chúng tôi</span>
               <h2 className="display-5 fw-bold mt-2 mb-4">Không chỉ lưu trữ sách,<br/>Chúng tôi lan tỏa tri thức.</h2>
               <p className="lead text-secondary mb-4">
@@ -68,102 +72,103 @@ export default function About() {
                   - George R.R. Martin
                 </footer>
               </div>
-            </div>
-          </div>
-        </div>
+            </Col>
+          </Row>
+        </Container>
       </section>
 
       {/* SECTION 2: THỐNG KÊ */}
       <section className="py-5 bg-primary bg-opacity-10">
-        <div className="container">
-          <div className="row text-center g-4">
-            <div className="col-6 col-md-3">
+        <Container>
+          <Row className="text-center g-4">
+            <Col xs={6} md={3}>
               <h2 className="fw-bold text-primary display-4">10k+</h2>
               <p className="fw-bold text-dark mb-0">Đầu sách đa dạng</p>
-            </div>
-            <div className="col-6 col-md-3">
+            </Col>
+            <Col xs={6} md={3}>
               <h2 className="fw-bold text-primary display-4">5k+</h2>
               <p className="fw-bold text-dark mb-0">Độc giả thường xuyên</p>
-            </div>
-            <div className="col-6 col-md-3">
+            </Col>
+            <Col xs={6} md={3}>
               <h2 className="fw-bold text-primary display-4">24/7</h2>
               <p className="fw-bold text-dark mb-0">Tra cứu trực tuyến</p>
-            </div>
-            <div className="col-6 col-md-3">
+            </Col>
+            <Col xs={6} md={3}>
               <h2 className="fw-bold text-primary display-4">50+</h2>
               <p className="fw-bold text-dark mb-0">Danh mục tài liệu</p>
-            </div>
-          </div>
-        </div>
+            </Col>
+          </Row>
+        </Container>
       </section>
 
       {/* SECTION 3: TẠI SAO CHỌN CHÚNG TÔI */}
       <section className="py-5">
-        <div className="container py-lg-5">
+        <Container className="py-lg-5">
           <div className="text-center mb-5">
             <h2 className="fw-bold">Tại sao chọn Thư Viện XYZ?</h2>
             <p className="text-secondary w-75 mx-auto">3 Giá trị cốt lõi mang lại trải nghiệm tuyệt vời cho độc giả</p>
           </div>
 
-          <div className="row g-4">
-            <div className="col-md-4">
-              <div className="card h-100 border-0 shadow-sm text-center p-4 hover-up">
+          <Row className="g-4">
+            <Col md={4}>
+              <Card className="h-100 border-0 shadow-sm text-center p-4 hover-up">
                 <div className="mx-auto mb-4 bg-primary bg-opacity-10 text-primary rounded-circle d-flex align-items-center justify-content-center" style={{ width: "70px", height: "70px" }}>
                   <span className="fs-2">⚡</span>
                 </div>
                 <h4 className="fw-bold">Tiện Lợi (Convenience)</h4>
                 <p className="text-secondary">Tra cứu kho sách, kiểm tra tình trạng tồn kho và đặt trước sách mọi lúc, mọi nơi chỉ với vài cú click.</p>
-              </div>
-            </div>
+              </Card>
+            </Col>
 
-            <div className="col-md-4">
-              <div className="card h-100 border-0 shadow-sm text-center p-4 hover-up">
+            <Col md={4}>
+              <Card className="h-100 border-0 shadow-sm text-center p-4 hover-up">
                 <div className="mx-auto mb-4 bg-primary bg-opacity-10 text-primary rounded-circle d-flex align-items-center justify-content-center" style={{ width: "70px", height: "70px" }}>
                   <span className="fs-2">📚</span>
                 </div>
                 <h4 className="fw-bold">Phong Phú (Richness)</h4>
                 <p className="text-secondary">Sở hữu hàng ngàn đầu sách thuộc nhiều lĩnh vực, liên tục được cập nhật theo nhu cầu học tập và nghiên cứu.</p>
-              </div>
-            </div>
+              </Card>
+            </Col>
 
-            <div className="col-md-4">
-              <div className="card h-100 border-0 shadow-sm text-center p-4 hover-up">
+            <Col md={4}>
+              <Card className="h-100 border-0 shadow-sm text-center p-4 hover-up">
                 <div className="mx-auto mb-4 bg-primary bg-opacity-10 text-primary rounded-circle d-flex align-items-center justify-content-center" style={{ width: "70px", height: "70px" }}>
                   <span className="fs-2">⚙️</span>
                 </div>
                 <h4 className="fw-bold">Hiện Đại (Modernity)</h4>
                 <p className="text-secondary">Hệ thống quản lý thông minh giúp nhắc nhở trả sách tự động, tính phí phạt rõ ràng và gia hạn dễ dàng.</p>
-              </div>
-            </div>
-          </div>
-        </div>
+              </Card>
+            </Col>
+          </Row>
+        </Container>
       </section>
 
       {/* SECTION 4: ĐỘI NGŨ */}
       <section className="py-5 bg-light">
-        <div className="container py-lg-5">
+        <Container className="py-lg-5">
           <div className="d-flex justify-content-between align-items-end mb-5">
             <div>
               <span className="text-primary fw-bold text-uppercase">Ban Quản Trị</span>
               <h2 className="fw-bold">Đội Ngũ Vận Hành</h2>
             </div>
-            <button className="btn btn-outline-dark rounded-pill px-4">Xem tất cả ➜</button>
+            {/* Sử dụng component Button thay cho thẻ button */}
+            <Button variant="outline-dark" className="rounded-pill px-4">Xem tất cả ➜</Button>
           </div>
 
-          <div className="row g-4">
+          <Row className="g-4">
             {teamMembers.map((member) => (
-              <div className="col-md-6 col-lg-4" key={member.id}>
-                <div className="card border-0 rounded-4 overflow-hidden h-100 shadow-sm hover-up">
-                  <img src={member.avatar} className="card-img-top" alt={member.name} style={{ height: "250px", objectFit: "cover" }} />
-                  <div className="card-body text-center p-4">
+              <Col md={6} lg={4} key={member.id}>
+                <Card className="border-0 rounded-4 overflow-hidden h-100 shadow-sm hover-up">
+                  <Card.Img variant="top" src={member.avatar} alt={member.name} style={{ height: "250px", objectFit: "cover" }} />
+                  <Card.Body className="text-center p-4">
                     <h5 className="fw-bold mb-1 text-primary">{member.name}</h5>
                     <small className="text-secondary fw-bold">{member.role}</small>
-                  </div>
-                </div>
-              </div>
+                  </Card.Body>
+                </Card>
+              </Col>
             ))}
-          </div>
-        </div>
+          </Row>
+        </Container>
       </section>
 
       {/* CSS tích hợp cho các hiệu ứng */}
@@ -179,6 +184,7 @@ export default function About() {
           box-shadow: 0 1rem 3rem rgba(0,0,0,.15) !important;
         }
       `}</style>
+      
       <Footer />
     </main>
   );

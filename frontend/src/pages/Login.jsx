@@ -3,6 +3,8 @@ import { useNavigate, Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext'; 
 import api from '../api/axios'; 
 
+import { Container, Row, Col, Card, Form, Button, Alert, Image, Spinner } from 'react-bootstrap';
+
 export default function LoginPage() {
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
@@ -18,16 +20,14 @@ export default function LoginPage() {
     setErrorMsg('');
     setIsLoading(true);
     
-    // Đóng gói dữ liệu theo chuẩn form-urlencoded của OAuth2
     const data = new URLSearchParams();
     data.append('grant_type', 'password');
     data.append('username', username);
     data.append('password', password);
-    data.append('client_id', 'tjNGztWsDC24CnZb3RyjlE3YZ5lxkCFZPNdMcmz6'); // Client ID của bạn
-    data.append('client_secret', 'kcnZwseWpnxBVzvLI2Ey732YLyUxZmfPbnA4V4ukiMpt0GBt7KpHVK3nddsM9pgG9OSBxT1NopuhCLBWjJmugbV0qGI1WU2FoZRafUDfIDvZ8fEQ4Mesalhk2rWoXHVx'); // Client Secret của bạn
+    data.append('client_id', 'tjNGztWsDC24CnZb3RyjlE3YZ5lxkCFZPNdMcmz6'); 
+    data.append('client_secret', 'kcnZwseWpnxBVzvLI2Ey732YLyUxZmfPbnA4V4ukiMpt0GBt7KpHVK3nddsM9pgG9OSBxT1NopuhCLBWjJmugbV0qGI1WU2FoZRafUDfIDvZ8fEQ4Mesalhk2rWoXHVx'); 
 
     try {
-      // 1. Xin cấp Access Token từ Backend OAuth2
       const response = await api.post('o/token/', data, {
         headers: {
           'Content-Type': 'application/x-www-form-urlencoded'
@@ -36,17 +36,14 @@ export default function LoginPage() {
 
       const { access_token } = response.data;
       
-      // 2. Dùng token vừa xin được để lấy Profile User từ Backend
       const userResponse = await api.get('users/current-user/', {
           headers: { 'Authorization': `Bearer ${access_token}` }
       });
 
       const user = userResponse.data;
       
-      // 3. Lưu vào Context
       login(user, access_token);
       
-      // 4. Chuyển hướng dựa trên vai trò
       if (user.role === 'ADMIN' || user.role === 'LIBRARIAN') {
         navigate('/admin');
       } else {
@@ -55,9 +52,7 @@ export default function LoginPage() {
 
     } catch (err) {
       console.error(err);
-      // Hiển thị trực tiếp lỗi do Backend OAuth2 trả về (nếu có), nếu không thì hiện lỗi mặc định
-      if (err.response && err.response.data && err.response.data.error_description) {
-        // Translate một số lỗi tiếng Anh mặc định của OAuth2 sang tiếng Việt
+      if (err.response?.data?.error_description) {
         if (err.response.data.error_description === 'Invalid credentials given.') {
             setErrorMsg('Tên đăng nhập hoặc mật khẩu không đúng!');
         } else {
@@ -72,53 +67,59 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="container-fluid min-vh-100 d-flex align-items-center justify-content-center bg-light">
-      <div className="card border-0 shadow-lg rounded-4 overflow-hidden" style={{ maxWidth: '900px', width: '100%' }}>
-        <div className="row g-0">
+    <Container fluid className="min-vh-100 d-flex align-items-center justify-content-center bg-light">
+      <Card className="border-0 shadow-lg rounded-4 overflow-hidden" style={{ maxWidth: '900px', width: '100%' }}>
+        <Row className="g-0">
           
-          <div className="col-md-6 d-none d-md-flex flex-column align-items-center justify-content-center p-5 position-relative" style={{ backgroundColor: '#f0f4f8' }}>
+          {/* CỘT TRÁI: Hình ảnh minh họa */}
+          <Col md={6} className="d-none d-md-flex flex-column align-items-center justify-content-center p-5 position-relative" style={{ backgroundColor: '#f0f4f8' }}>
             <div className="position-absolute top-0 start-0 m-4 fw-bold fs-4 text-primary d-flex align-items-center">
               <span className="fs-2 me-2">📚</span> XYZ
             </div>
 
-            <img 
+            <Image 
               src="https://res.cloudinary.com/desvczltb/image/upload/v1764775625/Hello-rafiki_u33kor.svg"
               alt="Login Illustration"
-              className="img-fluid" 
+              fluid 
               style={{ maxHeight: '300px' }} 
             />
-          </div>
+          </Col>
 
-          {/* Cột phải: Form đăng nhập */}
-          <div className="col-md-6 bg-white p-5">
+          {/* CỘT PHẢI: Form đăng nhập */}
+          <Col md={6} className="bg-white p-5">
             <div className="mb-4">
               <h2 className="fw-bold text-primary">Chào mừng quay trở lại!</h2>
               <p className="text-muted small">Tra cứu, mượn sách và quản lý tài liệu nhanh chóng.</p>
             </div>
 
+            {/* DÙNG COMPONENT ALERT CỦA BOOTSTRAP */}
             {errorMsg && (
-              <div className="alert alert-danger py-2 fw-medium small">{errorMsg}</div>
+              <Alert variant="danger" className="py-2 fw-medium small">
+                {errorMsg}
+              </Alert>
             )}
 
-            <form onSubmit={handleLogin}>
+            <Form onSubmit={handleLogin}>
 
-              {/* Tên đăng nhập */}
-              <div className="mb-3">
-                <input 
+              {/* TÊN ĐĂNG NHẬP */}
+              <Form.Group className="mb-3" controlId="formUsername">
+                <Form.Control 
+                  size="lg"
                   type="text" 
-                  className="form-control form-control-lg bg-light fs-6 border-0" 
+                  className="bg-light fs-6 border-0" 
                   placeholder="Tên đăng nhập"
                   value={username}
                   onChange={(e) => setUsername(e.target.value)}
                   required 
                 />
-              </div>
+              </Form.Group>
 
-              {/* Mật khẩu */}
-              <div className="mb-3 position-relative">
-                <input 
+              {/* MẬT KHẨU */}
+              <Form.Group className="mb-3 position-relative" controlId="formPassword">
+                <Form.Control 
+                  size="lg"
                   type={showPassword ? "text" : "password"} 
-                  className="form-control form-control-lg bg-light fs-6 border-0 pe-5" 
+                  className="bg-light fs-6 border-0 pe-5" 
                   placeholder="Mật khẩu"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
@@ -131,38 +132,53 @@ export default function LoginPage() {
                 >
                   {showPassword ? '🙈' : '👁️'}
                 </span>
-              </div>
+              </Form.Group>
 
-              {/* Ghi nhớ & Quên mật khẩu */}
+              {/* GHI NHỚ TÔI & QUÊN MẬT KHẨU */}
               <div className="d-flex justify-content-between align-items-center mb-4">
-                <div className="form-check">
-                  <input className="form-check-input" type="checkbox" id="rememberMe" />
-                  <label className="form-check-label text-secondary small" htmlFor="rememberMe">
-                    Ghi nhớ tôi
-                  </label>
-                </div>
+                <Form.Group controlId="rememberMe">
+                  <Form.Check 
+                    type="checkbox" 
+                    label="Ghi nhớ tôi" 
+                    className="text-secondary small" 
+                  />
+                </Form.Group>
+                
                 <Link className="text-decoration-none text-primary fw-bold small" to="/forgot-password">
                   Quên mật khẩu?
                 </Link>
               </div>
 
-              {/* Nút Submit */}
-              <button type="submit" className="btn btn-primary w-100 py-2 fs-6 fw-bold rounded-3" disabled={isLoading}>
-                {isLoading ? 'Đang xử lý...' : 'Đăng nhập'}
-              </button>
+              {/* NÚT SUBMIT TÍCH HỢP SPINNER */}
+              <Button 
+                variant="primary" 
+                type="submit" 
+                className="w-100 py-2 fs-6 fw-bold rounded-3" 
+                disabled={isLoading}
+              >
+                {isLoading ? (
+                  <>
+                    <Spinner as="span" animation="border" size="sm" role="status" aria-hidden="true" className="me-2" />
+                    Đang xử lý...
+                  </>
+                ) : (
+                  'Đăng nhập'
+                )}
+              </Button>
 
-              {/* Đăng ký */}
+              {/* ĐĂNG KÝ */}
               <div className="text-center mt-4 small text-secondary"> 
                 Bạn chưa có thẻ thư viện?{' '}
                 <Link to="/register" className="text-primary text-decoration-none fw-bold">
                   Đăng ký ngay
                 </Link>
               </div>
-            </form>
-          </div>
+              
+            </Form>
+          </Col>
 
-        </div>
-      </div>
-    </div>
+        </Row>
+      </Card>
+    </Container>
   );
 }
