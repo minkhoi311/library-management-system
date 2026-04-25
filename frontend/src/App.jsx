@@ -64,7 +64,7 @@ function App() {
             <Route path="borrow-rules" element={<BorrowRuleConfig />} />
             <Route path="categories" element={<CategoryPage />} />
             <Route path="reports" element={<ReportPage />} />
-            {/* Nếu cần route trả sách, bạn có thể mở comment ở dưới */}
+
             {/* <Route path="return" element={<ReturnPage />} /> */}
           </Route>
 

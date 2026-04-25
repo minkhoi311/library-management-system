@@ -8,7 +8,10 @@ from .views import (
     BookViewSet,
     BorrowRecordViewSet,
     BorrowRuleAPIView, ReservationViewSet, MostBorrowedAPIView, OverdueBooksAPIView, CurrentBorrowedAPIView,
-    RegisterAPIView
+    RegisterAPIView,
+    MostBorrowedSerializer,
+    OverdueBookSerializer,
+    CurrentBorrowedSerializer
 )
 
 # Khởi tạo Router cho các ViewSet (Tự động sinh ra các endpoint)
@@ -30,8 +33,8 @@ urlpatterns = [
     # Nhóm 6: System Rules (Duy nhất không nằm trong Router)
     path('rules/', BorrowRuleAPIView.as_view(), name='api_rules'),
 
-    path('api/reports/most-borrowed/', MostBorrowedAPIView.as_view()),
-    path('api/reports/overdue/', OverdueBooksAPIView.as_view()),
-    path('api/reports/current-borrowed/', CurrentBorrowedAPIView.as_view()),
+    path('stats/most-borrowed/', MostBorrowedAPIView.as_view(), name='most-borrowed'),
+    path('stats/overdue-books/', OverdueBooksAPIView.as_view(), name='overdue-books'),
+    path('stats/current-borrowed/', CurrentBorrowedAPIView.as_view(), name='current-borrowed'),
 
 ]
