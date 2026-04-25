@@ -44,7 +44,6 @@ INSTALLED_APPS = [
     'drf_yasg',
     'corsheaders',
     'rest_framework',
-
     'oauth2_provider',
     'elibrary.apps.ElibraryConfig',
 ]

@@ -215,7 +215,7 @@ class BorrowRuleAPIView(generics.RetrieveUpdateAPIView):
         return [IsAdminOnly()]
 
     def get_object(self):
-        obj, created = BorrowRule.objects.get_or_create(pk=1, defaults={
+        obj, _ = BorrowRule.objects.get_or_create(pk=1, defaults={
             'max_borrow_days': 14,
             'fine_per_day': 5000,
             'max_renew_times': 1,
@@ -223,18 +223,6 @@ class BorrowRuleAPIView(generics.RetrieveUpdateAPIView):
         })
         return obj
 
-
-    def list(self, request, *args, **kwargs):
-        instance = self.get_object()
-        serializer = self.get_serializer(instance)
-        return Response(serializer.data)
-
-    def create(self, request, *args, **kwargs):
-        instance = self.get_object()
-        serializer = self.get_serializer(instance, data=request.data, partial=True)
-        serializer.is_valid(raise_exception=True)
-        serializer.save()
-        return Response(serializer.data)
 
 class MostBorrowedAPIView(generics.ListAPIView):
     permission_classes = [IsAuthenticated]

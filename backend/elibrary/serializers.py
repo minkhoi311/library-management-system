@@ -69,7 +69,10 @@ class UserProfileUpdateSerializer(serializers.ModelSerializer):
     def validate_phone(self, value):
         if value and not value.isdigit():
             raise serializers.ValidationError("Số điện thoại chỉ được chứa các chữ số.")
+        if not (10 <= len(value) <= 11):
+            raise serializers.ValidationError("Số điện thoại phải có độ dài từ 10 đến 11 số.")
         return value
+
 
     def validate_avatar(self, file):
         if file:
