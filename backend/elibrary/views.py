@@ -5,7 +5,7 @@ from rest_framework.response import Response
 from rest_framework.permissions import IsAuthenticated, AllowAny, IsAuthenticatedOrReadOnly, SAFE_METHODS
 from rest_framework.views import APIView
 from rest_framework.authtoken.models import Token
-from django.db.models import Count
+from django.db.models import Count, F
 
 from . import permissions
 from .models import Category, Book, BorrowRecord, BorrowRule, Reservation
@@ -13,7 +13,7 @@ from .serializers import (
     UserSerializer, RegisterSerializer, LoginSerializer, UserProfileUpdateSerializer, ChangePasswordSerializer,
     CategorySerializer, BookSerializer, BorrowRecordSerializer,
     BorrowRuleSerializer, CheckoutSerializer, CheckinSerializer, RequestBorrowSerializer, CreateReservationSerializer,
-    ReservationSerializer, UpdateReservationSerializer
+    ReservationSerializer, UpdateReservationSerializer, MostBorrowedSerializer, CurrentBorrowedSerializer, OverdueBookSerializer
 )
 from .permissions import (
     IsLibrarianOrAdmin,
@@ -211,7 +211,7 @@ class BorrowRuleAPIView(generics.RetrieveUpdateAPIView):
     serializer_class = BorrowRuleSerializer
     def get_permissions(self):
         if self.request.method in SAFE_METHODS:
-            return [permissions.IsAuthenticated()]
+            return [IsAuthenticated()]
         return [IsAdminOnly()]
 
     def get_object(self):
@@ -236,54 +236,44 @@ class BorrowRuleAPIView(generics.RetrieveUpdateAPIView):
         serializer.save()
         return Response(serializer.data)
 
-class MostBorrowedAPIView(APIView):
+class MostBorrowedAPIView(generics.ListAPIView):
     permission_classes = [IsAuthenticated]
-
-    def get(self, request):
-        data = (
+    serializer_class = MostBorrowedSerializer
+    pagination_class = None
+    def get_queryset(self):
+        return (
             BorrowRecord.objects
-            .values('book__title')
+            .annotate(book_title=F('book__title'))   # tạo alias book_title
+            .values('book_title')                    # lấy alias đó
             .annotate(borrow_count=Count('record_id'))
             .order_by('-borrow_count')[:5]
         )
 
-        result = [
-            {
-                "book_title": item["book__title"],
-                "borrow_count": item["borrow_count"]
-            }
-            for item in data
-        ]
 
-        return Response(result)
-
-class OverdueBooksAPIView(APIView):
+class OverdueBooksAPIView(generics.ListAPIView):
     permission_classes = [IsAuthenticated]
+    serializer_class = OverdueBookSerializer
 
-    def get(self, request):
-        data = BorrowRecord.objects.filter(status='OVERDUE')[:5]
+    def get_queryset(self):
+        return (BorrowRecord.objects
+        .filter(status='OVERDUE')[:5]
+        .annotate(
+            book_title=F('book__title'),
+            reader_name=F('reader__full_name')
+        )
+        .values('book_title', 'reader_name', 'due_date'))
 
-        result = [
-            {
-                "book_title": r.book.title,
-                "reader_name": r.reader.full_name,
-                "due_date": r.due_date
-            }
-            for r in data
-        ]
-        return Response(result)
 
-class CurrentBorrowedAPIView(APIView):
+
+class CurrentBorrowedAPIView(generics.ListAPIView):
     permission_classes = [IsAuthenticated]
-    def get(self, request):
-        data = BorrowRecord.objects.filter(status='BORROWED')
+    serializer_class = CurrentBorrowedSerializer
 
-        result = [
-            {
-                "book_title": r.book.title,
-                "reader_name": r.reader.full_name,
-                "borrow_date": r.borrow_date
-            }
-            for r in data
-        ]
-        return Response(result)
+    def get_queryset(self):
+        return (BorrowRecord.objects
+        .filter(status='BORROWED')
+        .annotate(
+            book_title=F('book__title'),
+            reader_name=F('reader__full_name')
+        )
+        .values('book_title', 'reader_name', 'borrow_date'))

@@ -341,3 +341,20 @@ class BorrowRuleSerializer(serializers.ModelSerializer):
         model = BorrowRule
         fields = '__all__'
         read_only_fields = ['admin']
+
+
+
+
+class MostBorrowedSerializer(serializers.Serializer):
+    book_title = serializers.CharField()
+    borrow_count = serializers.IntegerField()
+
+class OverdueBookSerializer(serializers.Serializer):
+    book_title = serializers.CharField()
+    reader_name = serializers.CharField()
+    due_date = serializers.DateTimeField()
+
+class CurrentBorrowedSerializer(serializers.Serializer):
+    book_title = serializers.CharField()
+    reader_name = serializers.CharField()
+    borrow_date = serializers.DateTimeField()
