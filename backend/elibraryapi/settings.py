@@ -10,6 +10,7 @@ For the full list of settings and their values, see
 https://docs.djangoproject.com/en/5.2/ref/settings/
 """
 import pymysql
+
 pymysql.version_info = (2, 2, 1, "final", 0)
 pymysql.install_as_MySQLdb()
 from pathlib import Path
@@ -27,7 +28,10 @@ SECRET_KEY = 'django-insecure-%6=ng60&6qfkga+607_q@g%1x4(b8)^2$lj&y2$9(7*u)8u6p)
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
 
-ALLOWED_HOSTS = []
+
+#ALLOWED_HOSTS = []
+#'my sua: 
+ALLOWED_HOSTS = ["127.0.0.1", "localhost"]
 
 
 # Application definition
@@ -87,7 +91,7 @@ CORS_ALLOW_HEADERS = [
     'x-csrftoken',
     'x-requested-with',
 ]
-
+import sys
 import cloudinary
 import cloudinary.uploader
 import cloudinary.api
@@ -130,7 +134,6 @@ DATABASES = {
     'PASSWORD': '', #có khác mật khẩu thì đổi
     'HOST': 'localhost'
     }
-}
 
 
 # Password validation
@@ -176,3 +179,16 @@ DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
 client_id = "tjNGztWsDC24CnZb3RyjlE3YZ5lxkCFZPNdMcmz6"
 client_secret = "kcnZwseWpnxBVzvLI2Ey732YLyUxZmfPbnA4V4ukiMpt0GBt7KpHVK3nddsM9pgG9OSBxT1NopuhCLBWjJmugbV0qGI1WU2FoZRafUDfIDvZ8fEQ4Mesalhk2rWoXHVx"
+#my sua
+SWAGGER_USE_COMPAT_RENDERERS = False
+LOGGING = {
+    'version': 1,
+    'disable_existing_loggers': False,
+    'handlers': {
+        'console': {'class': 'logging.StreamHandler'},
+    },
+    'root': {
+        'handlers': ['console'],
+        'level': 'ERROR',
+    },
+}
