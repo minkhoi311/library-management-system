@@ -241,6 +241,7 @@ class MostBorrowedAPIView(generics.ListAPIView):
 class OverdueBooksAPIView(generics.ListAPIView):
     permission_classes = [IsAuthenticated]
     serializer_class = OverdueBookSerializer
+    pagination_class = None
 
     def get_queryset(self):
         return (BorrowRecord.objects
@@ -256,6 +257,7 @@ class OverdueBooksAPIView(generics.ListAPIView):
 class CurrentBorrowedAPIView(generics.ListAPIView):
     permission_classes = [IsAuthenticated]
     serializer_class = CurrentBorrowedSerializer
+    pagination_class = None
 
     def get_queryset(self):
         return (BorrowRecord.objects

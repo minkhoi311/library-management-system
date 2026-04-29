@@ -278,7 +278,7 @@ class CheckoutSerializer(serializers.Serializer):
 
     def validate_book_id(self, value):
         try:
-            book = Book.objects.get(id=value)
+            book = Book.objects.get(pk=value)
             if book.avail_quantity <= 0:
                 raise serializers.ValidationError("Sách này hiện đã hết trong kho.")
             return value
@@ -287,7 +287,7 @@ class CheckoutSerializer(serializers.Serializer):
 
     def validate_reader_uuid(self, value):
         try:
-            user = User.objects.get(id=value, role='READER')
+            user = User.objects.get(pk=value, role='READER')
             if not user.is_active:
                 raise serializers.ValidationError("Tài khoản độc giả này đã bị khóa.")
             return value
@@ -295,8 +295,8 @@ class CheckoutSerializer(serializers.Serializer):
             raise serializers.ValidationError("Không tìm thấy độc giả hợp lệ.")
 
     def create(self, validated_data):
-        book = Book.objects.get(id=validated_data['book_id'])
-        reader = User.objects.get(id=validated_data['reader_uuid'])
+        book = Book.objects.get(pk=validated_data['book_id'])
+        reader = User.objects.get(pk=validated_data['reader_uuid'])
         rule = BorrowRule.objects.first()
         max_days = rule.max_borrow_days if rule else 14
         now = timezone.now()

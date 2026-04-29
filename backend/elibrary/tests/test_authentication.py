@@ -13,9 +13,7 @@ class TestAuthLogic:
         ('', 'This field may not be blank.'),
     ])
     def test_register_email_validation(self, email, expected_msg):
-
         User.objects.create_user(username="existed", email="test@gmail.com")
-
         data = {"username": "newuser", "email": email, "password": "Password123!"}
         serializer = RegisterSerializer(data=data)
         #ASSERT
