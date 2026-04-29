@@ -7,7 +7,7 @@
 | Thành viên | MSSV | Công việc | Link Commit/PR | 
 |------------|------|-----------|----------------|
 | Lê Minh Khôi | 2351050084 | Chỉnh sửa lại logic của login và kiểm tra lại các api của giao diện độc giả | [b5efcf2] (https://github.com/minkhoi311/library-management-system/commit/b5efcf20034d8169e25e27f943dda87961454307) |
-| Hà Nguyễn Minh Thư | 2351050175 |  | []() |
+| Hà Nguyễn Minh Thư | 2351050175 | Thêm unit test cho phân quyền và logic phần mượn sách | [72dd22d](https://github.com/minkhoi311/library-management-system/commit/72dd22d424cbf355f3fd21954e8affc93082846f) |
 | Nguyễn Đặng Ngọc Chi | 2251010013 |  | []() | 
 | Phạm Ngọc Mỹ | 1954052059 |  | [] () |
 

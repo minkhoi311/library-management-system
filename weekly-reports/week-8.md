@@ -1,4 +1,4 @@
-# Báo cáo Tuần 7
+# Báo cáo Tuần 8
 **Tuần:** 7 (20/04/2026 - 26/04/2026)
 **Nhóm:** 2
 **Đề tài:** 1 - Hệ Thống Quản Lý Thư Viện  

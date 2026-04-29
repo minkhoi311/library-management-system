@@ -10,9 +10,7 @@ echo "=== Thực thi migrate cơ sở dữ liệu ==="
 python manage.py makemigrations
 python manage.py migrate
 
-# 4. Chèn dữ liệu mẫu qua file seed.py
-echo "=== Chèn dữ liệu mẫu thư viện ==="
 
-# 5. Chạy Server
+# 3. Chạy Server
 echo "=== Khởi động Server ==="
 python manage.py runserver

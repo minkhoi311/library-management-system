@@ -17,7 +17,7 @@ export default function BorrowRuleConfig() {
 
   const fetchRules = async () => {
     try {
-      // Đã sửa đường dẫn thành 'rules/' cho khớp với Backend urls.py của bạn
+
       const response = await api.get('rules/');
       setRules(response.data);
       setLoading(false);
