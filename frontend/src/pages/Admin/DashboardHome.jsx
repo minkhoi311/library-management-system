@@ -51,19 +51,21 @@ export default function DashboardHome() {
               <Nav.Link as={Link} to="/librarian/reservations" className={`rounded ${location.pathname.includes('reservations') ? 'bg-success text-white' : 'text-light'}`}>
                 📋 Duyệt đặt trước
               </Nav.Link>
-              <Nav.Link as={Link} to="/librarian/checkin" className={`rounded ${location.pathname.includes('reservations') ? 'bg-success text-white' : 'text-light'}`}>
-                Check-in sách
+              <Nav.Link as={Link} to="/librarian/checkin" className={`rounded ${location.pathname.includes('checkin') ? 'bg-success text-white' : 'text-light'}`}>
+                🟢 Check-in sách
               </Nav.Link>
-              <Nav.Link as={Link} to="/librarian/checkout" className={`rounded ${location.pathname.includes('reservations') ? 'bg-success text-white' : 'text-light'}`}>
-                Check-out sách
+              <Nav.Link as={Link} to="/librarian/checkout" className={`rounded ${location.pathname.includes('checkout') ? 'bg-success text-white' : 'text-light'}`}>
+                🔴 Check-out sách
               </Nav.Link>
             </>
           )}
 
-          {/* NÚT QUAY LẠI TRANG ĐỘC GIẢ */}
-          <hr className="border-secondary mt-auto" />
-          <Nav.Link as={Link} to="/profile" className="text-warning fw-bold text-center border border-warning rounded hover-bg-secondary">
-            🧾 Profile
+          <Nav.Link 
+            as={Link} 
+            to={user?.role === 'ADMIN' ? '/admin/profile' : '/librarian/profile'} 
+            className={`rounded mb-2 ${location.pathname.includes('/profile') ? 'bg-info text-dark fw-bold' : 'text-info border border-info'}`}
+          >
+            🧾 Hồ sơ cá nhân
           </Nav.Link>
         </Nav>
       </div>

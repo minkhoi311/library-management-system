@@ -24,6 +24,8 @@ import ChangePassword from './pages/ChangePassword';
 
 // --- ADMIN / LIBRARIAN PAGES ---
 import DashboardHome from './pages/Admin/DashboardHome';
+import AdminProfile from './pages/Admin/AdminProfile';
+
 import BorrowRuleConfig from './pages/Admin/BorrowRules';
 import CategoryPage from './pages/Admin/CategoryManagement';
 import ReportPage from './pages/Admin/Report';
@@ -72,20 +74,21 @@ function App() {
             <Route path="borrow-rules" element={<BorrowRuleConfig />} />
             <Route path="categories" element={<CategoryPage />} />
             <Route path="reports" element={<ReportPage />} />
+            <Route path="profile" element={<AdminProfile />} />
           </Route>
 
           {/* =========================================
-              4. ROUTES LIBRARIAN (Dùng DashboardHome làm gốc)
+              4. ROUTES LIBRARIAN 
           ========================================= */}
-
-          <Route path="*" element={<Navigate to="/" replace />} />
-        <Route path="/librarian/terminal" element={<LibrarianTerminal />} />
+        
           <Route path="/librarian" element={
             <ProtectedRoute allowedRoles={['LIBRARIAN']}>
               <DashboardHome /> 
             </ProtectedRoute>
           }>
             <Route path="reservations" element={<ReservationPage />} />
+            <Route path="terminal" element={<LibrarianTerminal />} />
+            <Route path="profile" element={<AdminProfile />} />
           </Route>
 
           {/* CATCH-ALL ROUTE */}
