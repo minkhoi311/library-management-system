@@ -55,7 +55,7 @@ REST_FRAMEWORK = {
     ),
     # 2. Cấu hình phân quyền
     'DEFAULT_PERMISSION_CLASSES': [
-        'rest_framework.permissions.IsAuthenticated',
+        'rest_framework.permissions.AllowAny',
     ],
     # 3. Bật phân trang
     'DEFAULT_PAGINATION_CLASS': 'rest_framework.pagination.PageNumberPagination',
@@ -127,7 +127,7 @@ DATABASES = {
     'ENGINE': 'django.db.backends.mysql',
     'NAME': 'librarydb',
     'USER': 'root',
-    'PASSWORD': '123456', #có khác mật khẩu thì đổi
+    'PASSWORD': '', #có khác mật khẩu thì đổi
     'HOST': 'localhost'
     }
 }

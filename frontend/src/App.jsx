@@ -8,6 +8,7 @@ import ProtectedRoute from './components/Auth/ProtectedRoute';
 
 // --- LAYOUT ---
 import ScrollToTopButton from './components/Layout/ScrollToTopButton';
+import LibrarianTerminal from './pages/librarian/LibrarianTerminal';
 
 // --- PUBLIC PAGES ---
 import Home from './pages/Home';
@@ -76,6 +77,9 @@ function App() {
           {/* =========================================
               4. ROUTES LIBRARIAN (Dùng DashboardHome làm gốc)
           ========================================= */}
+
+          <Route path="*" element={<Navigate to="/" replace />} />
+        <Route path="/librarian/terminal" element={<LibrarianTerminal />} />
           <Route path="/librarian" element={
             <ProtectedRoute allowedRoles={['LIBRARIAN']}>
               <DashboardHome /> 
