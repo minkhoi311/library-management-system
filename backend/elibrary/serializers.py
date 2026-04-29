@@ -128,7 +128,6 @@ class CategorySerializer(serializers.ModelSerializer):
         model = Category
         fields = '__all__'
 
-
 class BookSerializer(serializers.ModelSerializer):
     category_name = serializers.CharField(source='category.name', read_only=True)
     book_cover = serializers.SerializerMethodField()
@@ -226,7 +225,7 @@ class CreateReservationSerializer(serializers.Serializer):
         user = self.context['request'].user
         book = Book.objects.get(pk=validated_data['book_id'])
 
-        if Reservation.objects.filter(reader=user, book=book, status__in=['PENDING', 'READY_FOR_PICKUP']).exists():
+        if Reservation.objects.filter(reader=user, book=book, status__in=['PENDING']).exists():
             raise serializers.ValidationError({"detail": "Bạn đã đặt trước cuốn sách này rồi."})
 
         return Reservation.objects.create(reader=user, book=book, status='PENDING')
@@ -242,8 +241,8 @@ class UpdateReservationSerializer(serializers.ModelSerializer):
         user = self.context['request'].user
         instance = self.instance
 
-        # Chỉ xử lý duy nhất trường hợp Thủ thư chuyển sang READY_FOR_PICKUP
-        if value == 'READY_FOR_PICKUP':
+        # Đổi thành FULFILLED thay vì READY_FOR_PICKUP
+        if value == 'FULFILLED':
             if getattr(user, 'role', '') not in ['LIBRARIAN', 'ADMIN']:
                 raise serializers.ValidationError("Chỉ thủ thư mới có quyền duyệt đơn.")
             if instance.status != 'PENDING':
@@ -251,6 +250,14 @@ class UpdateReservationSerializer(serializers.ModelSerializer):
         else:
             raise serializers.ValidationError("Trạng thái không hợp lệ.")
         return value
+
+    def update(self, instance, validated_data):
+        instance.status = validated_data.get('status', instance.status)
+        # Lưu lại người duyệt khi đơn hoàn thành
+        if instance.status == 'FULFILLED':
+            instance.librarian = self.context['request'].user
+        instance.save()
+        return instance
 
 # --- NHÓM 3: CIRCULATION API ---
 class BorrowRecordSerializer(serializers.ModelSerializer):

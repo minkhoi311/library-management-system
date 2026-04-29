@@ -9,7 +9,7 @@
 | Lê Minh Khôi | 2351050084 | Giao diện trang chủ, phân trang, phân quyền, trang login/register <br> Giao diện profile độc giả, thêm giao diện bookdetail và search page | [5ac7421] (https://github.com/minkhoi311/library-management-system/commit/5ac742152a4a10fd9733bc048a28991d4b5a0a34) <br> [6b2a098] (https://github.com/minkhoi311/library-management-system/commit/6b2a098c6bc701b733685ad6453f11b4374061b3) |
 | Hà Nguyễn Minh Thư | 2351050175 | Thêm các tính năng admin | [9fe7aad] (https://github.com/minkhoi311/library-management-system/commit/9fe7aad8e737ff6a2a04561aa9dadd4a3d91be99) |
 | Nguyễn Đặng Ngọc Chi | 2251010013 |  | [duyệt sách]() |
-| Phạm Ngọc Mỹ | 1954052059 |  | [duyệt đặt mượn] () |
+| Phạm Ngọc Mỹ | 1954052059 | Thiết kế giao diện thủ thư duyệt đặt trước và các chức năng liên quan | [Không hoàn thành] () |
 
 
 ## 2. Tiến độ tổng thể

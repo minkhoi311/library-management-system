@@ -3,7 +3,6 @@ import { Link, useNavigate, useLocation } from "react-router-dom";
 import api from './../../api/axios';
 import { useAuth } from '../../context/AuthContext';
 import { scrollToTop } from "../Layout/ScrollToTop";
-
 import { Navbar, Nav, NavDropdown, Container, Button, Image } from 'react-bootstrap';
 
 export default function Header() {
@@ -12,67 +11,76 @@ export default function Header() {
   const { user, logout } = useAuth();
   const [categories, setCategories] = useState([]);
 
+  // 1. KIỂM TRA ĐƯỜNG DẪN ĐỂ XÁC ĐỊNH GIAO DIỆN HIỂN THỊ
   const isAdminPath = location.pathname.startsWith('/admin');
+  const isLibrarianPath = location.pathname.startsWith('/librarian');
+  const isPublicPath = !isAdminPath && !isLibrarianPath;
 
+  // 2. CHỈ TẢI DANH MỤC KHI Ở TRANG ĐỘC GIẢ 
   useEffect(() => {
-    if (!isAdminPath) {
+    if (isPublicPath) {
       api.get('categories/')
-        .then(response => {
-          setCategories(response.data.results || response.data);
-        })
+        .then(response => setCategories(response.data.results || response.data))
         .catch(error => console.error("Lỗi tải danh mục:", error));
     }
-  }, [isAdminPath]);
+  }, [isPublicPath]);
 
   const handleLogout = () => {
     logout();
     navigate("/login");
   };
 
+  const getBrandInfo = () => {
+    if (isAdminPath) return { text: "ADMIN DASHBOARD", link: "/admin" };
+    if (isLibrarianPath) return { text: "THỦ THƯ DASHBOARD", link: "/librarian/" };
+    return { text: "THƯ VIỆN XYZ", link: "/" };
+  };
+  const brandInfo = getBrandInfo();
+
   return (
     <Navbar bg="white" expand="lg" className="shadow-sm sticky-top">
       <Container>
         
+        {/* LOGO */}
         <Navbar.Brand 
           as={Link} 
-          to={isAdminPath ? "/admin" : "/"} 
+          to={brandInfo.link} 
           onClick={scrollToTop}
-          className="fw-bold text-primary d-flex align-items-center"
+          className={`fw-bold d-flex align-items-center ${isPublicPath ? 'text-primary' : 'text-dark'}`}
         >
           <span className="fs-3 me-2">📚</span>
-          {isAdminPath ? "ADMIN PAGE" : "THƯ VIỆN XYZ"}
+          {brandInfo.text}
         </Navbar.Brand>
 
         <Navbar.Toggle aria-controls="basic-navbar-nav" />
 
-        {/* NỘI DUNG COLLAPSE MENU */}
         <Navbar.Collapse id="basic-navbar-nav">
           <Nav className="me-auto gap-lg-4 ms-lg-4 mb-2 mb-lg-0">
             
-            {isAdminPath ? (
-              // MENU CHO ADMIN
+            {/* --- MENU DÀNH CHO ADMIN --- */}
+            {isAdminPath && (
               <>
-                <Nav.Link as={Link} to="categories" onClick={scrollToTop} className="fw-bold">
-                  Quản lý danh mục
-                </Nav.Link>
-                <Nav.Link as={Link} to="borrow-rules" onClick={scrollToTop} className="fw-bold">
-                  Quy định mượn
-                </Nav.Link>
-                <Nav.Link as={Link} to="reports" onClick={scrollToTop} className="fw-bold">
-                  Thống kê
-                </Nav.Link>
+                <Nav.Link as={Link} to="categories" onClick={scrollToTop} className="fw-bold">Quản lý danh mục</Nav.Link>
+                <Nav.Link as={Link} to="borrow-rules" onClick={scrollToTop} className="fw-bold">Quy định mượn</Nav.Link>
+                <Nav.Link as={Link} to="reports" onClick={scrollToTop} className="fw-bold">Thống kê</Nav.Link>
               </>
-            ) : (
-              // MENU CHO ĐỘC GIẢ (HOME)
+            )}
+
+            {/* --- MENU DÀNH CHO THỦ THƯ (Cập nhật 2 chức năng mới) --- */}
+            {isLibrarianPath && (
               <>
-                <Nav.Link as={Link} to="/" onClick={scrollToTop} className="fw-bold text-dark">
-                  Trang chủ
-                </Nav.Link>
-                <Nav.Link as={Link} to="/search" onClick={scrollToTop} className="fw-bold">
-                  Tra cứu sách
-                </Nav.Link>
+                <Nav.Link as={Link} to="reservations" onClick={scrollToTop} className="fw-bold text-success">Duyệt đặt trước</Nav.Link>
+                <Nav.Link as={Link} to="checkout" onClick={scrollToTop} className="fw-bold text-primary">Cho mượn sách (Xuất)</Nav.Link>
+                <Nav.Link as={Link} to="checkin" onClick={scrollToTop} className="fw-bold text-warning">Nhận trả sách (Nhập)</Nav.Link>
+              </>
+            )}
+
+            {/* --- MENU DÀNH CHO ĐỘC GIẢ --- */}
+            {isPublicPath && (
+              <>
+                <Nav.Link as={Link} to="/" onClick={scrollToTop} className="fw-bold text-dark">Trang chủ</Nav.Link>
+                <Nav.Link as={Link} to="/search" onClick={scrollToTop} className="fw-bold">Tra cứu sách</Nav.Link>
                 
-                {/* DROPDOWN MENU DANH MỤC */}
                 <NavDropdown title="Danh mục" id="basic-nav-dropdown" className="fw-bold">
                   {categories.length > 0 ? (
                     categories.map(category => (
@@ -90,18 +98,29 @@ export default function Header() {
                   )}
                 </NavDropdown>
 
-                <Nav.Link as={Link} to="/about" onClick={scrollToTop} className="fw-bold">
-                  Về chúng tôi
-                </Nav.Link>
+                <Nav.Link as={Link} to="/about" onClick={scrollToTop} className="fw-bold">Về chúng tôi</Nav.Link>
               </>
             )}
           </Nav>
 
-          {/* KHU VỰC XÁC THỰC (USER INFO / LOGIN / REGISTER) */}
+          {/* KHU VỰC THÔNG TIN NGƯỜI DÙNG & ĐĂNG XUẤT */}
           {user ? (
             <div className="d-flex align-items-center gap-3">
+              
+              {/* Nút tắt về Khu vực quản trị nếu nhân viên đang ở trang public */}
+              {isPublicPath && user.role === 'ADMIN' && (
+                <Button as={Link} to="/admin" variant="warning" size="sm" className="fw-bold rounded-pill px-3 shadow-sm">
+                  Khu vực Admin ➜
+                </Button>
+              )}
+              {isPublicPath && user.role === 'LIBRARIAN' && (
+                <Button as={Link} to="/librarian/reservations" variant="success" size="sm" className="fw-bold rounded-pill px-3 shadow-sm text-white">
+                  Khu vực Thủ thư ➜
+                </Button>
+              )}
+
               <Link
-                to={user.role === "ADMIN" ? "/admin" : user.role === "LIBRARIAN" ? "/librarian" : "/profile"}
+                to={isPublicPath ? "/profile" : "#"} 
                 className="d-flex align-items-center text-decoration-none text-dark bg-light border rounded-pill p-1 pe-3 shadow-sm"
               >
                 <Image
