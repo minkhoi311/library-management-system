@@ -8,6 +8,7 @@ import ProtectedRoute from './components/Auth/ProtectedRoute';
 
 // --- LAYOUT ---
 import ScrollToTopButton from './components/Layout/ScrollToTopButton';
+import LibrarianTerminal from './pages/librarian/LibrarianTerminal';
 
 // --- PUBLIC PAGES (Ai cũng xem được) ---
 import Home from './pages/Home';
@@ -73,7 +74,7 @@ function App() {
                  Tự động chuyển về trang chủ nếu nhập sai link
           ========================================= */}
           <Route path="*" element={<Navigate to="/" replace />} />
-
+        <Route path="/librarian/terminal" element={<LibrarianTerminal />} />
         </Routes>
         
         <ScrollToTopButton />

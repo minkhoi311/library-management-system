@@ -71,7 +71,12 @@ export default function Header() {
                 <Nav.Link as={Link} to="/search" onClick={scrollToTop} className="fw-bold">
                   Tra cứu sách
                 </Nav.Link>
-                
+                {/* Nút này chỉ hiện khi admin hoặc thủ thư đăng nhập */}
+               {(user?.role === "ADMIN" || user?.role === "LIBRARIAN" || user?.username === 'admin') && (
+                <Nav.Link as={Link} to="/librarian/terminal" onClick={scrollToTop} className="fw-bold text-danger">Quầy Thủ Thư
+                 </Nav.Link>
+               )}
+
                 {/* DROPDOWN MENU DANH MỤC */}
                 <NavDropdown title="Danh mục" id="basic-nav-dropdown" className="fw-bold">
                   {categories.length > 0 ? (
