@@ -90,15 +90,17 @@ class Reservation(models.Model):
     class ReserveStatus(models.TextChoices):
         PENDING = 'PENDING',
         FULFILLED = 'FULFILLED',
-
     reservation_id = models.AutoField(primary_key=True)
     reader = models.ForeignKey(User, on_delete=models.CASCADE, related_name='reservations')
     book = models.ForeignKey(Book, on_delete=models.CASCADE, related_name='reservations')
+
+    librarian = models.ForeignKey(User, on_delete=models.SET_NULL, null=True, blank=True,
+                                  related_name='approved_reservations')
     reserve_date = models.DateTimeField(auto_now_add=True)
     status = models.CharField(max_length=20, choices=ReserveStatus.choices, default=ReserveStatus.PENDING)
-
     def __str__(self):
         return f"Reservation {self.reservation_id}: {self.reader.username} - {self.book.title}"
+
 
 
 class FineReceipt(models.Model):

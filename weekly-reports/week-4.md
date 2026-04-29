@@ -9,7 +9,7 @@
 | Lê Minh Khôi | 2351050084 | Điều chỉnh lại giao diện của các thành viên, chỉnh sửa các API cơ bản đã viết | [52f826e] (https://github.com/minkhoi311/library-management-system/commit/52f826e859380a79303281676a3232c022010f0e) |
 | Hà Nguyễn Minh Thư | 2351050175 | Thêm api về mượn sách và sửa phần setting django | [67171d8](https://github.com/minkhoi311/library-management-system/commit/67171d8708632d95395d718bd29366103d421c22) <br> [2608baa] (https://github.com/minkhoi311/library-management-system/commit/2608baa69a3730a7d8652eaca4c0f45df1e31a2b) |
 | Nguyễn Đặng Ngọc Chi | 2251010013 | Làm giao diện trang cho độc giả cơ bản | [920202b](https://github.com/minkhoi311/library-management-system/commit/920202b3efd6d2fcaee94a56cb61b710f52f97d4) |
-| Phạm Ngọc Mỹ | 1954052059 | Thiết giao diện home cho thủ thư | [] () |
+| Phạm Ngọc Mỹ | 1954052059 | Thiết giao diện home cho thủ thư | [Không hoàn thành] () |
 
 
 ## 2. Tiến độ tổng thể

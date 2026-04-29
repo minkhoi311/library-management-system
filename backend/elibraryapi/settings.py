@@ -59,7 +59,7 @@ REST_FRAMEWORK = {
     ),
     # 2. Cấu hình phân quyền
     'DEFAULT_PERMISSION_CLASSES': [
-        'rest_framework.permissions.IsAuthenticated',
+        'rest_framework.permissions.AllowAny',
     ],
     # 3. Bật phân trang
     'DEFAULT_PAGINATION_CLASS': 'rest_framework.pagination.PageNumberPagination',
@@ -126,37 +126,13 @@ AUTH_USER_MODEL = 'elibrary.User'
 # Database
 # https://docs.djangoproject.com/en/5.2/ref/settings/#databases
 
-#DATABASES = {
-   # 'default': {
-   # 'ENGINE': 'django.db.backends.mysql',
-   # 'NAME': 'librarydb',
-   # 'USER': 'root',
-   # 'PASSWORD': 'admin@123', #có khác mật khẩu thì đổi
-   # 'HOST': 'localhost'
-   # }
-#}
-#mi sửa:
-# Kiểm tra nếu đang chạy lệnh test hoặc pytest
-if 'test' in sys.argv or 'pytest' in sys.modules:
-    DATABASES = {
-        'default': {
-            'ENGINE': 'django.db.backends.sqlite3',
-            'NAME': BASE_DIR / 'db.sqlite3',
-        }
-    }
-else:
-    DATABASES = {
-        'default': {
-            'ENGINE': 'django.db.backends.mysql',
-            'NAME': 'librarydb',
-            'USER': 'root',
-            'PASSWORD': 'admin@123',
-            'HOST': 'localhost',
-            'PORT': '3306',
-            'OPTIONS': {
-                'init_command': "SET sql_mode='STRICT_TRANS_TABLES'",
-            },
-        }
+DATABASES = {
+    'default': {
+    'ENGINE': 'django.db.backends.mysql',
+    'NAME': 'librarydb',
+    'USER': 'root',
+    'PASSWORD': '', #có khác mật khẩu thì đổi
+    'HOST': 'localhost'
     }
 
 

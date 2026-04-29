@@ -79,6 +79,7 @@ export default function ReaderProfile() {
       <Row className="g-4">
         {/* CỘT TRÁI: THÔNG TIN CÁ NHÂN */}
         <Col lg={5} xl={4}>
+          <Button as={Link} to="/Home" variant="outline-secondary" size="sm" className="rounded-pill px-3">Quay lại trang chủ</Button>
           <Card className="border-0 shadow-sm rounded-4 mb-4">
             <Card.Body className="p-4">
               <div className="text-center mb-4">
@@ -142,7 +143,7 @@ export default function ReaderProfile() {
         <Col lg={7} xl={8}>
           <div className="d-flex justify-content-between align-items-center mb-4">
             <h4 className="fw-bold text-dark m-0">📚 Sách đang mượn</h4>
-            <Button as={Link} to="/borrow-history" variant="outline-secondary" size="sm" className="rounded-pill px-3">Xem lịch sử ➜</Button>
+
           </div>
 
           {borrowedBooks.length > 0 ? (

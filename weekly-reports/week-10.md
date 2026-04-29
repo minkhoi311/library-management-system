@@ -1,4 +1,4 @@
-# Báo cáo Tuần 7
+# Báo cáo Tuần 10
 **Tuần:** 7 (04/05/2026 - 10/05/2026)
 **Nhóm:** 2
 **Đề tài:** 1 - Hệ Thống Quản Lý Thư Viện  

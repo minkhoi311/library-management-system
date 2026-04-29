@@ -44,8 +44,10 @@ export default function LoginPage() {
       
       login(user, access_token);
       
-      if (user.role === 'ADMIN' || user.role === 'LIBRARIAN') {
+      if (user.role === 'ADMIN') {
         navigate('/admin');
+      } else if (user.role === 'LIBRARIAN') {
+        navigate('/librarian');
       } else {
         navigate('/'); 
       }
