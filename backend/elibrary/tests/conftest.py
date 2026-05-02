@@ -30,9 +30,6 @@ def reader(db):
         role='READER',
         is_active=True,
     )
-    user.role = 'READER'
-    user.save()
-    return user
 
 
 @pytest.fixture
