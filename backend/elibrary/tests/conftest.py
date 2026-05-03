@@ -154,3 +154,11 @@ def pending_reservation(db, reader, out_of_stock_book):
         book=out_of_stock_book,
         status='PENDING',
     )
+
+#cloudinary
+@pytest.fixture
+def test_cloudinary(monkeypatch):
+    def fake_upload(file):
+        return {'secure_url': 'http://fake-image.png'}
+
+    monkeypatch.setattr('cloudinary.uploader.upload', fake_upload)
