@@ -26,6 +26,9 @@ import ChangePassword from './pages/ChangePassword';
 import DashboardHome from './pages/Admin/DashboardHome';
 import AdminProfile from './pages/Admin/AdminProfile';
 
+import CheckIn from "./pages/librarian/CheckIn";
+import CheckOut from "./pages/librarian/CheckOut";
+
 import BorrowRuleConfig from './pages/Admin/BorrowRules';
 import CategoryPage from './pages/Admin/CategoryManagement';
 import ReportPage from './pages/Admin/Report';
@@ -89,6 +92,10 @@ function App() {
             <Route path="reservations" element={<ReservationPage />} />
             <Route path="terminal" element={<LibrarianTerminal />} />
             <Route path="profile" element={<AdminProfile />} />
+
+            <Route path="check-in" element={<CheckIn />} />
+           <Route path="check-out" element={<CheckOut />} />
+
           </Route>
 
           {/* CATCH-ALL ROUTE */}

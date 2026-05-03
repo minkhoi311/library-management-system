@@ -44,18 +44,24 @@ class RegisterSerializer(serializers.ModelSerializer):
         return user
 
 class LoginSerializer(serializers.Serializer):
-    username = serializers.CharField(required=True)
-    password = serializers.CharField(required=True, write_only=True)
+    User = get_user_model()
+
     def validate(self, data):
-        username = data.get('username')
-        password = data.get('password')
-        # Gọi hàm authenticate ngay bên trong validate
-        user = authenticate(username=username, password=password)
+        user = authenticate(
+            username=data.get('username'),
+            password=data.get('password')
+        )
+
         if user is None:
-            raise serializers.ValidationError({"detail": "Tên đăng nhập hoặc mật khẩu không chính xác."})
+            raise serializers.ValidationError({
+                "detail": "Tên đăng nhập hoặc mật khẩu không chính xác."
+            })
 
         if not user.is_active:
-            raise serializers.ValidationError({"detail": "Tài khoản của bạn đã bị khóa."})
+            raise serializers.ValidationError({
+                "detail": "Tài khoản của bạn đã bị khóa."
+            })
+
         data['user'] = user
         return data
 
@@ -67,31 +73,41 @@ class UserProfileUpdateSerializer(serializers.ModelSerializer):
         fields = ['full_name', 'phone', 'address', 'avatar']
 
     def validate_phone(self, value):
-        if value and not value.isdigit():
+        if not value:
+            raise serializers.ValidationError("Số điện thoại không được để trống.")
+
+        if not value.isdigit():
             raise serializers.ValidationError("Số điện thoại chỉ được chứa các chữ số.")
+
         if not (10 <= len(value) <= 11):
             raise serializers.ValidationError("Số điện thoại phải có độ dài từ 10 đến 11 số.")
+
         return value
 
-
     def validate_avatar(self, file):
-        if file:
-            upload_result = upload(
+        if not file:
+            return None
+
+        try:
+            user_id = getattr(self.instance, 'id', 'temp')
+
+            result = upload(
                 file,
                 folder='avatars/',
-                public_id=f'user_{self.instance.user_id}',
+                public_id=f'user_{user_id}',
                 overwrite=True,
                 resource_type='image',
             )
-            return upload_result['secure_url']  # trả về URL string thay vì file
-        return None
+            return result.get('secure_url')
+
+        except Exception:
+            raise serializers.ValidationError("Upload avatar thất bại.")
 
     def update(self, instance, validated_data):
-        avatar_url = validated_data.pop('avatar', None)
-        if avatar_url:
+        avatar_url = validated_data.pop('avatar', serializers.empty)
+        if avatar_url is not serializers.empty:
             instance.avatar = avatar_url
 
-        # Cập nhật các field còn lại
         return super().update(instance, validated_data)
 
     def to_representation(self, instance):
@@ -159,15 +175,6 @@ class RequestBorrowSerializer(serializers.Serializer):
             book = Book.objects.get(pk=value)
             if book.avail_quantity <= 0:
                 raise serializers.ValidationError("Sách này hiện đã hết trong kho.")
-            user = self.context['request'].user
-            already_borrowed = BorrowRecord.objects.filter(
-                reader=user,
-                book=book,
-                status__in=['UNBORROW', 'BORROWED', 'OVERDUE']
-            ).exists()
-            if already_borrowed:
-                raise serializers.ValidationError("Bạn đang có đơn mượn cuốn sách này rồi.")
-
             return value
         except Book.DoesNotExist:
             raise serializers.ValidationError("Không tìm thấy sách với ID này.")
@@ -189,11 +196,32 @@ class RequestBorrowSerializer(serializers.Serializer):
             status='UNBORROW'
         )
 
-        book.avail_quantity -= 1
-        book.save()
-
         return record
 
+    def validate(self, data):
+        request = self.context.get('request')
+        if not request:
+            raise serializers.ValidationError("Thiếu request.")
+
+        user = request.user
+
+        if user.role != 'READER':
+            raise serializers.ValidationError("Chỉ độc giả mới được mượn sách.")
+
+        book = Book.objects.get(pk=data['book_id'])
+
+        already_borrowed = BorrowRecord.objects.filter(
+            reader=user,
+            book=book,
+            status__in=['UNBORROW', 'BORROWED', 'OVERDUE']
+        ).exists()
+
+        if already_borrowed:
+            raise serializers.ValidationError({
+                "book_id": "Bạn đang có đơn mượn cuốn sách này rồi."
+            })
+
+        return data
 
 class ReservationSerializer(serializers.ModelSerializer):
     book_title = serializers.CharField(source='book.title', read_only=True)
