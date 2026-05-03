@@ -34,7 +34,7 @@ class TestCheckoutAPI:
         qty_before = available_book.avail_quantity
         res = api_client.post(
             '/borrow-records/out/',
-            {'book_id': available_book.pk, 'reader_uuid': str(reader.pk)},
+            {'book_id': available_book.pk, 'reader_uuid': reader.pk},
             format='json',
         )
         assert res.status_code == 201
