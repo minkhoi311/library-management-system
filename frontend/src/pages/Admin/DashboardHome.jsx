@@ -51,10 +51,10 @@ export default function DashboardHome() {
               <Nav.Link as={Link} to="/librarian/reservations" className={`rounded ${location.pathname.includes('reservations') ? 'bg-success text-white' : 'text-light'}`}>
                 📋 Duyệt đặt trước
               </Nav.Link>
-              <Nav.Link as={Link} to="/librarian/checkin" className={`rounded ${location.pathname.includes('checkin') ? 'bg-success text-white' : 'text-light'}`}>
+              <Nav.Link as={Link} to="/librarian/check-in" className={`rounded ${location.pathname.includes('check-in') ? 'bg-success text-white' : 'text-light'}`}>
                 🟢 Check-in sách
               </Nav.Link>
-              <Nav.Link as={Link} to="/librarian/checkout" className={`rounded ${location.pathname.includes('checkout') ? 'bg-success text-white' : 'text-light'}`}>
+              <Nav.Link as={Link} to="/librarian/check-out" className={`rounded ${location.pathname.includes('check-out') ? 'bg-success text-white' : 'text-light'}`}>
                 🔴 Check-out sách
               </Nav.Link>
             </>

@@ -83,8 +83,8 @@ export default function Header() {
 
                 {/* DROPDOWN MENU DANH MỤC */}
                 <Nav.Link as={Link} to="reservations" onClick={scrollToTop} className="fw-bold text-success">Duyệt đặt trước</Nav.Link>
-                <Nav.Link as={Link} to="checkout" onClick={scrollToTop} className="fw-bold text-primary">Cho mượn sách (Xuất)</Nav.Link>
-                <Nav.Link as={Link} to="checkin" onClick={scrollToTop} className="fw-bold text-warning">Nhận trả sách (Nhập)</Nav.Link>
+                <Nav.Link as={Link} to="/librarian/check-out" onClick={scrollToTop} className="fw-bold text-primary">Cho mượn sách (Xuất)</Nav.Link>
+                <Nav.Link as={Link} to="/librarian/check-in" onClick={scrollToTop} className="fw-bold text-warning">Nhận trả sách (Nhập)</Nav.Link>
               </>
             )}
 
