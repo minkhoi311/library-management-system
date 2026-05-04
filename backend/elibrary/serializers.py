@@ -194,15 +194,18 @@ class RequestBorrowSerializer(serializers.Serializer):
 
         return record
 
+# elibrary/serializers.py
 
 class ReservationSerializer(serializers.ModelSerializer):
-    book_title = serializers.CharField(source='book.title', read_only=True)
-    reader_name = serializers.CharField(source='reader.full_name', read_only=True)
+    # Dùng ReadOnlyField để lấy đúng cái chúng ta muốn hiển thị
+    # và CHẶN đứng việc lồng các object phức tạp vào JSON
+    book = serializers.ReadOnlyField(source='book.title')
+    reader = serializers.ReadOnlyField(source='reader.username')
 
     class Meta:
         model = Reservation
-        fields = ['reservation_id', 'book_title', 'reader_name', 'reserve_date', 'status']
-
+        # Chỉ lấy đúng 5 trường này, không thừa một chữ nào
+        fields = ['pk', 'book', 'reader', 'reserve_date', 'status']
 
 # --- 2. POST /reservations/ (Độc giả tạo đơn) ---
 class CreateReservationSerializer(serializers.Serializer):
@@ -233,13 +236,19 @@ class CreateReservationSerializer(serializers.Serializer):
 
 # --- 3. PATCH /reservations/<id>/ (Thủ thư duyệt đơn) --- Chưa làm
 class UpdateReservationSerializer(serializers.ModelSerializer):
+    status = serializers.ChoiceField(choices=[('PENDING', 'Pending'), ('FULFILLED', 'Fulfilled')])
     class Meta:
         model = Reservation
         fields = ['status']
 
-    def validate_status(self, value):
-        user = self.context['request'].user
-        instance = self.instance
+    def validate(self, data):
+        # Lấy user từ context của request
+        request = self.context.get('request')
+        user = request.user
+        # 1. Kiểm tra quyền: Chỉ LIBRARIAN mới được sửa status
+        if getattr(user, 'role', '') != 'LIBRARIAN':
+            raise serializers.ValidationError("Chỉ thủ thư mới có quyền duyệt đơn.")
+
 
         # Đổi thành FULFILLED thay vì READY_FOR_PICKUP
         if value == 'FULFILLED':
@@ -250,6 +259,15 @@ class UpdateReservationSerializer(serializers.ModelSerializer):
         else:
             raise serializers.ValidationError("Trạng thái không hợp lệ.")
         return value
+
+        # 2. Kiểm tra trạng thái hiện tại: Chỉ được duyệt đơn đang PENDING
+        # self.instance chính là bản ghi hiện tại trong Database
+        if self.instance.status != 'PENDING':
+            raise serializers.ValidationError("Chỉ có thể duyệt đơn đang chờ xử lý.")
+
+        return data
+        #instance = self.instance
+
 
     def update(self, instance, validated_data):
         instance.status = validated_data.get('status', instance.status)
@@ -278,25 +296,22 @@ class CheckoutSerializer(serializers.Serializer):
 
     def validate_book_id(self, value):
         try:
-            book = Book.objects.get(id=value)
-            if book.avail_quantity <= 0:
-                raise serializers.ValidationError("Sách này hiện đã hết trong kho.")
-            return value
+            return Book.objects.get(pk=value) # Trả về luôn object thay vì ID để dùng ở create
         except Book.DoesNotExist:
             raise serializers.ValidationError("Không tìm thấy sách với ID này.")
 
     def validate_reader_uuid(self, value):
         try:
-            user = User.objects.get(id=value, role='READER')
+            user = User.objects.get(pk=value, role='READER') # Dùng pk để tránh lỗi user_id
             if not user.is_active:
                 raise serializers.ValidationError("Tài khoản độc giả này đã bị khóa.")
-            return value
+            return user # Trả về object
         except User.DoesNotExist:
             raise serializers.ValidationError("Không tìm thấy độc giả hợp lệ.")
-
+        
     def create(self, validated_data):
-        book = Book.objects.get(id=validated_data['book_id'])
-        reader = User.objects.get(id=validated_data['reader_uuid'])
+        book = validated_data['book_id']     # Lúc này đã là object Book
+        reader = validated_data['reader_uuid'] # Lúc này đã là object User
         rule = BorrowRule.objects.first()
         max_days = rule.max_borrow_days if rule else 14
         now = timezone.now()

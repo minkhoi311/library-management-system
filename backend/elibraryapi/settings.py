@@ -56,6 +56,7 @@ REST_FRAMEWORK = {
     # 1. Cấu hình xác thực bằng OAuth2
     'DEFAULT_AUTHENTICATION_CLASSES': (
         'oauth2_provider.contrib.rest_framework.OAuth2Authentication',
+        'rest_framework.authentication.SessionAuthentication',#my them
     ),
     # 2. Cấu hình phân quyền
     'DEFAULT_PERMISSION_CLASSES': [

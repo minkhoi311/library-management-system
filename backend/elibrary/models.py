@@ -28,8 +28,8 @@ class Category(models.Model):
 
     def __str__(self):
         return self.name
-
-
+    class Meta:
+        ordering = ['category_id']
 class Author(models.Model):
     author_id = models.AutoField(primary_key=True)
     name = models.CharField(max_length=100)
@@ -65,7 +65,8 @@ class Book(models.Model):
     def __str__(self):
         return self.title
 
-
+    class Meta:
+        ordering = ['-book_id']
 class BorrowRecord(models.Model):
     class RecordStatus(models.TextChoices):
         UNBORROW = "UNBORROW"
