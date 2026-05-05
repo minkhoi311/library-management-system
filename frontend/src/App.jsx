@@ -8,7 +8,6 @@ import ProtectedRoute from './components/Auth/ProtectedRoute';
 
 // --- LAYOUT ---
 import ScrollToTopButton from './components/Layout/ScrollToTopButton';
-import LibrarianTerminal from './pages/librarian/LibrarianTerminal';
 
 // --- PUBLIC PAGES ---
 import Home from './pages/Home';
@@ -90,7 +89,6 @@ function App() {
             </ProtectedRoute>
           }>
             <Route path="reservations" element={<ReservationPage />} />
-            <Route path="terminal" element={<LibrarianTerminal />} />
             <Route path="profile" element={<AdminProfile />} />
 
             <Route path="check-in" element={<CheckIn />} />

@@ -1,48 +1,92 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Container, Row, Col, Card, Form, Button, Alert, ListGroup, Badge, Spinner, Image } from 'react-bootstrap';
 import API from '../../api/axios';
 
 const CheckIn = () => {
     const [borrowId, setBorrowId] = useState('');
     const [condition, setCondition] = useState('GOOD');
-    const [fineAmount, setFineAmount] = useState(0);
-    // State mới để lưu ngày trả, mặc định là ngày hiện tại (YYYY-MM-DD)
-    const [returnDate, setReturnDate] = useState(new Date().toISOString().split('T')[0]);
     const [detail, setDetail] = useState(null);
     const [msg, setMsg] = useState({ text: '', type: '', data: null });
     const [loading, setLoading] = useState(false);
+    
+    // State chứa mức phạt 
+    const [finePerDay, setFinePerDay] = useState(5000);
+    const [calculatedFine, setCalculatedFine] = useState(0);
+
+    // Tính toán phụ phí dựa trên tình trạng
+    let conditionFine = 0;
+    if (condition === 'WORN') conditionFine = 10000;
+    if (condition === 'DAMAGED') conditionFine = 50000;
+
+    // Tổng tiền = Tiền trễ hạn + Tiền hư hỏng
+    let totalFine = calculatedFine + conditionFine;
+
+    useEffect(() => {
+        API.get('rules/') 
+           .then(res => {
+               if (res.data && res.data.fine_per_day) {
+                   setFinePerDay(Number(res.data.fine_per_day));
+               }
+           })
+           .catch(() => console.error("Không lấy được quy định, dùng mức phạt mặc định 5000đ"));
+    }, []);
 
     const handleSearch = async () => {
         if (!borrowId) return;
         setLoading(true);
         setMsg({ text: '', type: '', data: null });
+        setCondition('GOOD'); 
+        setCalculatedFine(0);
+        
         try {
-            const res = await API.get(`/borrow-records/${borrowId}/`);
-            setDetail(res.data);
-            if (res.data.status === 'RETURNED') {
+            const res = await API.get(`borrow-records/${borrowId}/`);
+            const record = res.data;
+            setDetail(record);
+            
+            if (record.status === 'RETURNED') {
                 setMsg({ text: "Phiếu mượn này đã được hoàn trả trước đó.", type: 'warning' });
+            } else {
+                const due = new Date(record.due_date);
+                const now = new Date();
+                
+                const dueDateOnly = new Date(due.getFullYear(), due.getMonth(), due.getDate());
+                const todayOnly = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+
+                // Nếu ngày hôm nay > ngày hết hạn => Bị trễ
+                if (todayOnly > dueDateOnly) {
+                    const diffTime = todayOnly.getTime() - dueDateOnly.getTime();
+                    const overdueDays = Math.round(diffTime / (1000 * 3600 * 24)); 
+                    const fine = overdueDays * finePerDay;
+                    
+                    setCalculatedFine(fine); // Gán tiền phạt lên giao diện
+                } else {
+                    setCalculatedFine(0);
+                }
             }
         } catch (err) {
             setDetail(null);
             setMsg({ text: "Không tìm thấy mã phiếu này trong hệ thống!", type: 'danger' });
-        } finally { setLoading(false); }
+        } finally { 
+            setLoading(false); 
+        }
     };
 
     const handleReturn = async () => {
         setLoading(true);
         try {
-            // Gửi cả fine và return_date lên backend sau này
-            await API.put(`/borrow-records/${borrowId}/in/`, {
-                condition: condition,
-                fine: fineAmount,
-                return_date: returnDate
+            await API.put(`borrow-records/${borrowId}/in/`, {
+                condition: condition
             });
 
+            // SỬA: Đưa toàn bộ chi tiết tiền phạt vào biên lai
             const info = {
                 title: detail.book?.title,
                 reader: detail.reader_name || `ID #${detail.reader}`,
                 stock: (detail.book?.avail_quantity || 0) + 1,
-                date: returnDate
+                date: new Date().toLocaleDateString('vi-VN'),
+                baseFine: calculatedFine,
+                conditionFine: conditionFine,
+                totalFine: totalFine
             };
 
             setMsg({
@@ -53,9 +97,13 @@ const CheckIn = () => {
 
             setDetail(null);
             setBorrowId('');
+            setCondition('GOOD');
+            setCalculatedFine(0);
         } catch (err) {
             setMsg({ text: "Lỗi: " + (err.response?.data?.detail || "Không thể thực hiện trả sách"), type: 'danger' });
-        } finally { setLoading(false); }
+        } finally { 
+            setLoading(false); 
+        }
     };
 
     return (
@@ -74,7 +122,18 @@ const CheckIn = () => {
                                     <div>• <strong>Sách:</strong> {msg.data.title}</div>
                                     <div>• <strong>Người trả:</strong> {msg.data.reader}</div>
                                     <div>• <strong>Ngày trả:</strong> {msg.data.date}</div>
-                                    <div>• <strong>Số lượng hiện tại trong kho:</strong> <span className="text-success fw-bold">{msg.data.stock} cuốn</span></div>
+                                    <div>• <strong>Số lượng trong kho:</strong> <span className="text-success fw-bold">{msg.data.stock} cuốn</span></div>
+                                    
+                                    {/* SỬA: Hiển thị biên lai chi tiết sau khi trả thành công */}
+                                    {msg.data.totalFine > 0 && (
+                                        <div className="text-danger mt-3 p-3 bg-danger-subtle border border-danger rounded">
+                                            <div className="fw-bold fs-6 mb-1">⚠️ Yêu cầu thu tiền phạt: {msg.data.totalFine.toLocaleString('vi-VN')} VNĐ</div>
+                                            <ul className="mb-0 text-dark">
+                                                {msg.data.baseFine > 0 && <li>Phạt trễ hạn: {msg.data.baseFine.toLocaleString('vi-VN')}đ</li>}
+                                                {msg.data.conditionFine > 0 && <li>Phạt tình trạng sách: {msg.data.conditionFine.toLocaleString('vi-VN')}đ</li>}
+                                            </ul>
+                                        </div>
+                                    )}
                                 </div>
                             )}
                         </Alert>
@@ -103,33 +162,26 @@ const CheckIn = () => {
                                         <Form.Group className="mb-3">
                                             <Form.Label className="fw-bold text-muted small text-uppercase">Tình trạng sách khi trả</Form.Label>
                                             <Form.Select value={condition} onChange={e => setCondition(e.target.value)}>
-                                                <option value="NEW">Mới (Nguyên vẹn)</option>
                                                 <option value="GOOD">Tốt (Bình thường)</option>
-                                                <option value="WORN">Hơi cũ / Trầy xước</option>
-                                                <option value="DAMAGED">Hư hỏng / Rách</option>
+                                                <option value="WORN">Hơi cũ / Trầy xước (+10.000đ)</option>
+                                                <option value="DAMAGED">Hư hỏng / Rách (+50.000đ)</option>
                                             </Form.Select>
                                         </Form.Group>
 
-                                        {/* Ô hiển thị ngày trả */}
-                                        <Form.Group className="mb-3">
-                                            <Form.Label className="fw-bold text-muted small text-uppercase">Ngày phạt</Form.Label>
-                                            <Form.Control
-                                                type="date"
-                                                value={returnDate}
-                                                onChange={e => setReturnDate(e.target.value)}
+                                        {/* THÊM: Ô hiển thị Tổng tiền phạt (nhảy số realtime khi đổi select) */}
+                                        <Form.Group className="mb-4">
+                                            <Form.Label className="fw-bold text-danger small text-uppercase">Tổng tiền phạt dự kiến (VNĐ)</Form.Label>
+                                            <Form.Control 
+                                                type="text" 
+                                                value={totalFine > 0 ? totalFine.toLocaleString('vi-VN') : '0'} 
+                                                disabled 
+                                                className="fw-bold text-danger bg-white fs-5"
                                             />
-                                        </Form.Group>
-
-                                        {/* Ô hiển thị tiền phạt */}
-                                        <Form.Group className="mb-3">
-                                            <Form.Label className="fw-bold text-danger small text-uppercase">Tiền phạt phát sinh (VNĐ)</Form.Label>
-                                            <Form.Control
-                                                type="number"
-                                                value={fineAmount}
-                                                onChange={e => setFineAmount(e.target.value)}
-                                                className="fw-bold text-danger"
-                                                placeholder="0"
-                                            />
+                                            {totalFine > 0 && (
+                                                <div className="text-muted small mt-2">
+                                                    <strong>Chi tiết:</strong> Trễ hạn ({calculatedFine.toLocaleString()}đ) + Hư hại ({conditionFine.toLocaleString()}đ)
+                                                </div>
+                                            )}
                                         </Form.Group>
 
                                         <Button variant="success" size="lg" className="w-100 fw-bold py-3 shadow-sm text-uppercase"
@@ -145,7 +197,7 @@ const CheckIn = () => {
                                 {detail ? (
                                     <Row className="align-items-center">
                                         <Col md={5} className="text-center border-end">
-                                            <Image src={detail.book?.book_cover || 'https://via.placeholder.com/150x200'}
+                                            <Image src={detail.book?.book_cover || 'https://via.placeholder.com/150x200?text=Book'}
                                                 className="mb-3 rounded shadow" style={{ width: '150px', height: '210px', objectFit: 'cover' }} />
                                             <Badge bg="info" className="d-block py-2 h6 text-uppercase">
                                                 Mã sách: #{detail.book?.id || detail.book?.book_id || detail.book}
@@ -161,6 +213,14 @@ const CheckIn = () => {
                                                     <span className="text-muted small d-block text-uppercase">Người mượn:</span>
                                                     <span className="fw-bold text-dark">ID: #{detail.reader} - {detail.reader_name || "Độc giả hệ thống"}</span>
                                                 </ListGroup.Item>
+                                                
+                                                <ListGroup.Item className="bg-transparent px-0 border-0">
+                                                    <span className="text-muted small d-block text-uppercase">Hạn phải trả:</span>
+                                                    <span className={`fw-bold ${detail.status === 'OVERDUE' ? 'text-danger' : 'text-dark'}`}>
+                                                        {new Date(detail.due_date).toLocaleDateString('vi-VN')}
+                                                    </span>
+                                                </ListGroup.Item>
+
                                                 <ListGroup.Item className="bg-transparent px-0 border-0">
                                                     <span className="text-muted small d-block text-uppercase">Trạng thái hiện tại:</span>
                                                     <Badge bg={detail.status === 'RETURNED' ? 'success' : detail.status === 'OVERDUE' ? 'danger' : 'warning'} className="px-3 py-2">
@@ -176,6 +236,7 @@ const CheckIn = () => {
                                     </Row>
                                 ) : (
                                     <div className="h-100 d-flex flex-column align-items-center justify-content-center text-muted opacity-50 py-5">
+                                        <span className="fs-1 mb-2">📚</span>
                                         <p className="fst-italic text-center">Nhập mã phiếu mượn để thực hiện thu hồi sách.</p>
                                     </div>
                                 )}
