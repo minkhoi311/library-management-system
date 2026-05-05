@@ -9,7 +9,10 @@ from PIL import Image, ImageDraw, ImageFont
 import io, json
 import base64
 from oauth2_provider.models import Application
+from django.urls import reverse
 
+#pytest --cov=elibrary elibrary/tests/ --cov-report=term-missin
+#pytest --cov=elibrary --cov-report=term-missing --cov-config=.coveragerc
 def create_test_image():
     file = io.BytesIO()
     image = Image.new('RGB', (100, 100))
@@ -55,6 +58,8 @@ class TestRegisterSerializer:
         assert not s.is_valid()
         assert 'password' in s.errors
 
+
+
     # TEST ĐĂNG KÝ THÀNH CÔNG VỚI ROLE MẶC ĐỊNH READER
     def test_valid_registration_sets_reader_role(self):
         s = RegisterSerializer(data={
@@ -97,6 +102,7 @@ class TestUserProfileValidation:
         )
 
         assert s.is_valid(), s.errors
+
 
 @pytest.mark.django_db
 class TestUserProfileUpdate:
@@ -333,6 +339,25 @@ class TestChangePassword:
         reader.refresh_from_db()
         assert reader.password == old_password_hash
 
+    def test_change_password_api_flow(self, api_client, reader):
+        #1. ViewSet nhận diện đúng action 'change_password' (Dòng 51-52 views.py)
+        #2. ChangePasswordSerializer thực hiện đổi pass thành công.
+
+        # Thực hiện login cho client
+        api_client.force_authenticate(user=reader)
+
+        url = reverse('user-change-password')
+        data = {
+            'old_password': 'Pass123!',
+            'new_password': 'NewSecurePass123!'
+        }
+
+        response = api_client.patch(url, data)
+
+        assert response.status_code == 200
+        reader.refresh_from_db()
+        assert reader.check_password('NewSecurePass123!')
+
 @pytest.mark.django_db
 class TestCurrentUserAPI:
 
@@ -351,3 +376,20 @@ class TestCurrentUserAPI:
         res = self.client.get('/users/current-user/')
         assert res.status_code == 200
         assert res.data['username'] == reader.username
+
+    def test_current_user_patch_api(self, api_client, reader):
+        # Kích hoạt nhánh UserProfileUpdateSerializer (Dòng 47-49 cua views)
+        # Login
+        api_client.force_authenticate(user=reader)
+        # Lấy URL
+        url = reverse('user-current-user')
+        # Gửi request PATCH
+        data = {'full_name': 'New Name Test', 'phone': '0987654321'}
+        response = api_client.patch(url, data)
+
+        assert response.status_code == 200
+        assert response.data['full_name'] == 'New Name Test'
+
+        # Kiểm tra DB xem đã lưu chưa
+        reader.refresh_from_db()
+        assert reader.full_name == 'New Name Test'
