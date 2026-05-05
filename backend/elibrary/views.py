@@ -96,7 +96,7 @@ class CategoryViewSet(viewsets.ModelViewSet):
 
 
 class BookViewSet(viewsets.ModelViewSet):
-    queryset = Book.objects.select_related('category', 'publisher').prefetch_related('authors').all()
+    queryset = Book.objects.select_related('category', 'publisher').prefetch_related('authors').all().order_by('book_id')
     serializer_class = BookSerializer
     permission_classes = [IsAuthenticatedOrReadOnly]
 
