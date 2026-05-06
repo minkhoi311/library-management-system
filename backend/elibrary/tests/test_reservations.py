@@ -1,69 +1,175 @@
+"""
+NHÓM 4 – RESERVATIONS (ĐẶT TRƯỚC SÁCH)
+"""
+
 import pytest
-from rest_framework.test import APIClient
-from django.contrib.auth import get_user_model
-from elibrary.models import Reservation, Book, Category, Publisher
+from unittest.mock import MagicMock
+from rest_framework import serializers
 
-User = get_user_model()
+from elibrary.models import Reservation
+from elibrary.serializers import CreateReservationSerializer, UpdateReservationSerializer
 
-@pytest.fixture
-def api_client():
-    return APIClient()
 
-@pytest.fixture
-def reader(db):
-    return User.objects.create_user(
-        username='reader',
-        password='123',
-        role='READER'
-    )
+def _make_request(user):
+    req = MagicMock()
+    req.user = user
+    return req
 
-@pytest.fixture
-def book(db):
-    category = Category.objects.create(name="Test Category")
-    publisher = Publisher.objects.create(name="Test Publisher")
-    return Book.objects.create(
-        title="Test Book",
-        category=category,
-        publisher=publisher,
-        avail_quantity=10
-    )
 
-# =========================================
-# API-Resv-01: Hủy reservation sai trạng thái
-# =========================================
+# ══════════════════════════════════════════════════════════════════
+# RES-CREATE
+# ══════════════════════════════════════════════════════════════════
+
 @pytest.mark.django_db
-def test_api_resv_01_cancel_invalid_status_returns_400(api_client, reader, book):
-    # Tạo đơn đã hoàn thành (không được phép hủy)
-    reservation = Reservation.objects.create(
-        reader=reader,
-        book=book,
-        status='FULFILLED'
-    )
+class TestCreateReservationSerializer:
 
-    api_client.force_authenticate(user=reader)
+    def test_cannot_reserve_in_stock_book(self, reader, available_book):
+        s = CreateReservationSerializer(
+            data={'book_id': available_book.pk},
+            context={'request': _make_request(reader)},
+        )
+        assert not s.is_valid()
+        assert 'Sách vẫn còn trong kho' in str(s.errors)
 
-    # Thực hiện gọi API DELETE
-    response = api_client.delete(f'/reservations/{reservation.pk}/')
+    def test_can_reserve_out_of_stock_book(self, reader, out_of_stock_book):
+        s = CreateReservationSerializer(
+            data={'book_id': out_of_stock_book.pk},
+            context={'request': _make_request(reader)},
+        )
+        assert s.is_valid(), s.errors
 
-    # KIỂM TRA: Phải trả về 400 và đúng câu báo lỗi
-    assert response.status_code == 400
-    # Dùng .decode('utf-8') nếu response.data bị lỗi font tiếng Việt
-    assert "Chỉ có thể hủy đơn đang chờ xử lý" in str(response.content.decode('utf-8'))
+        obj = s.save()
+        assert obj.pk is not None
+        assert obj.reader == reader
+        assert obj.book == out_of_stock_book
 
-# =========================================
-# Test trường hợp gửi dữ liệu rỗng
-# =========================================
-@pytest.mark.django_db # ĐỪNG QUÊN MARK NÀY nếu hàm có đụng tới DB hoặc API
-def test_reservation_invalid(api_client):
-    # --- THÊM PHẦN NÀY ---
-    from django.contrib.auth import get_user_model
-    User = get_user_model()
-    # Tạo một user ảo để đăng nhập
-    user = User.objects.create_user(username='testuser', password='123', role='READER')
-    api_client.force_authenticate(user=user)
-    # ---------------------
+    def test_reserve_nonexistent_book(self, reader):
+        s = CreateReservationSerializer(
+            data={'book_id': 999999},
+            context={'request': _make_request(reader)},
+        )
+        assert not s.is_valid()
+        assert 'Không tìm thấy sách' in str(s.errors)
 
-    # Bây giờ mới gọi POST
-    response = api_client.post("/reservations/", data={})
-    
-    assert response.status_code == 400
+    def test_duplicate_reservation_raises_validation_error(self, reader, out_of_stock_book):
+        Reservation.objects.create(reader=reader, book=out_of_stock_book, status='PENDING')
+
+        s = CreateReservationSerializer(
+            data={'book_id': out_of_stock_book.pk},
+            context={'request': _make_request(reader)},
+        )
+
+        assert s.is_valid()
+
+        with pytest.raises(serializers.ValidationError):
+            s.save()
+
+    def test_non_reader_cannot_reserve(self, librarian, out_of_stock_book):
+        s = CreateReservationSerializer(
+            data={'book_id': out_of_stock_book.pk},
+            context={'request': _make_request(librarian)},
+        )
+        assert not s.is_valid()
+        assert 'Chỉ độc giả' in str(s.errors)
+
+
+# ══════════════════════════════════════════════════════════════════
+# RES-UPDATE
+# ══════════════════════════════════════════════════════════════════
+
+@pytest.mark.django_db
+class TestUpdateReservationSerializer:
+
+    def test_reader_cannot_approve(self, reader, pending_reservation):
+        s = UpdateReservationSerializer(
+            instance=pending_reservation,
+            data={'status': 'FULFILLED'},
+            context={'request': _make_request(reader)},
+        )
+        assert not s.is_valid()
+        assert 'Chỉ thủ thư' in str(s.errors)
+
+    def test_librarian_can_approve_pending(self, librarian, pending_reservation):
+        s = UpdateReservationSerializer(
+            instance=pending_reservation,
+            data={'status': 'FULFILLED'},
+            context={'request': _make_request(librarian)},
+        )
+        assert s.is_valid(), s.errors
+
+        updated = s.save()
+        assert updated.status == 'FULFILLED'
+
+    def test_cannot_approve_non_pending(self, librarian, out_of_stock_book, reader):
+        already = Reservation.objects.create(
+            reader=reader, book=out_of_stock_book, status='FULFILLED'
+        )
+
+        s = UpdateReservationSerializer(
+            instance=already,
+            data={'status': 'FULFILLED'},
+            context={'request': _make_request(librarian)},
+        )
+        assert not s.is_valid()
+        assert 'Chỉ có thể duyệt đơn' in str(s.errors)
+
+    def test_invalid_status_value(self, librarian, pending_reservation):
+        s = UpdateReservationSerializer(
+            instance=pending_reservation,
+            data={'status': 'HACKED'},
+            context={'request': _make_request(librarian)},
+        )
+        assert not s.is_valid()
+
+
+# ══════════════════════════════════════════════════════════════════
+# RES-API
+# ══════════════════════════════════════════════════════════════════
+
+@pytest.mark.django_db
+class TestReservationAPI:
+
+    def test_reader_create_reservation(self, api_client, reader, out_of_stock_book):
+        api_client.force_authenticate(user=reader)
+
+        res = api_client.post('/reservations/', {'book_id': out_of_stock_book.pk}, format='json')
+
+        assert res.status_code == 201
+        assert Reservation.objects.count() == 1
+
+    def test_reader_sees_own_reservations(
+        self, api_client, reader, reader_b, out_of_stock_book
+    ):
+        Reservation.objects.create(reader=reader, book=out_of_stock_book, status='PENDING')
+        Reservation.objects.create(reader=reader_b, book=out_of_stock_book, status='PENDING')
+
+        api_client.force_authenticate(user=reader)
+        res = api_client.get('/reservations/')
+
+        assert res.status_code == 200
+        data = res.data.get('results', res.data)
+
+        assert all(item.get('reader') == reader.username for item in data)
+
+    def test_reader_can_cancel_pending(self, api_client, reader, pending_reservation):
+        api_client.force_authenticate(user=reader)
+
+        res = api_client.delete(f'/reservations/{pending_reservation.pk}/')
+
+        assert res.status_code == 204
+        assert not Reservation.objects.filter(pk=pending_reservation.pk).exists()
+
+    def test_cannot_cancel_fulfilled(self, api_client, reader, out_of_stock_book):
+        res_obj = Reservation.objects.create(
+            reader=reader, book=out_of_stock_book, status='FULFILLED'
+        )
+
+        api_client.force_authenticate(user=reader)
+        res = api_client.delete(f'/reservations/{res_obj.pk}/')
+
+        assert res.status_code == 400
+
+    def test_unauthenticated_cannot_create(self, api_client, out_of_stock_book):
+        res = api_client.post('/reservations/', {'book_id': out_of_stock_book.pk}, format='json')
+
+        assert res.status_code == 401

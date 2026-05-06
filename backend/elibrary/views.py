@@ -168,20 +168,40 @@ class BorrowRecordViewSet(mixins.ListModelMixin,
             "record_id": record.record_id
         }, status=status.HTTP_201_CREATED)
 
+
+
+class ReservationViewSet(mixins.ListModelMixin,
+                         mixins.CreateModelMixin,
+                         mixins.UpdateModelMixin,
+                         mixins.DestroyModelMixin,
+=======
 class ReservationViewSet(mixins.ListModelMixin,  # GET
                          mixins.CreateModelMixin,  # POST
                          mixins.UpdateModelMixin,  # PATCH
                          mixins.DestroyModelMixin,  # DELETE
+
                          viewsets.GenericViewSet):
     permission_classes = [IsOwnerOrLibrarianOrAdmin]
     http_method_names = ['get', 'post', 'patch', 'delete']
 
     def get_queryset(self):
         user = self.request.user
-        queryset = Reservation.objects.select_related('book', 'reader').all()
-        if getattr(user, 'role', '') == 'READER':
-            queryset = queryset.filter(reader=user)
-        return queryset.order_by('-reserve_date')
+        if not user or user.is_anonymous:
+            return Reservation.objects.none()
+
+        queryset = Reservation.objects.all()
+
+        is_staff = (
+            getattr(user, 'role', '').upper() == 'LIBRARIAN' or 
+            user.is_staff or 
+            user.is_superuser
+        )
+
+        if is_staff:
+            return queryset.order_by('-reserve_date')
+        
+        # Ép kiểu filter chặt chẽ nhất
+        return queryset.filter(reader_id=user.pk).order_by('-reserve_date')
 
     def get_serializer_class(self):
         if self.action == 'create':
@@ -192,7 +212,7 @@ class ReservationViewSet(mixins.ListModelMixin,  # GET
 
     def get_permissions(self):
         if self.action in ['create', 'destroy']:
-            return [IsAuthenticated(), IsReaderOnly(), IsOwnerOrLibrarianOrAdmin()]
+            return [IsAuthenticated(), IsReaderOnly()]
         elif self.action == 'partial_update':
             return [IsAuthenticated(), IsLibrarianOrAdmin()]
         return [IsAuthenticated(), IsOwnerOrLibrarianOrAdmin()]
@@ -205,7 +225,7 @@ class ReservationViewSet(mixins.ListModelMixin,  # GET
                 status=status.HTTP_400_BAD_REQUEST
             )
         instance.delete()
-        return Response({"message": "Đã hủy và xóa yêu cầu đặt trước."}, status=status.HTTP_204_NO_CONTENT)
+        return Response(status=status.HTTP_204_NO_CONTENT)
 
 
 # --- NHÓM 6: SYSTEM RULES ---
