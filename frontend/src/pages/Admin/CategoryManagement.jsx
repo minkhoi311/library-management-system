@@ -12,7 +12,7 @@ export default function CategoryPage() {
   const [searchParams, setSearchParams] = useSearchParams();
   const currentPage = parseInt(searchParams.get('page') || '1', 10);
   const [totalPages, setTotalPages] = useState(1);
-  const PAGE_SIZE = 10; // số record mỗi trang
+  const PAGE_SIZE = 8; // số record mỗi trang
 
   useEffect(() => {
     fetchCategories(`/categories/?page=${currentPage}`);
@@ -38,6 +38,7 @@ export default function CategoryPage() {
   };
 
   const handleSave = async () => {
+      setMessage({ type: '', text: '' });
     try {
       if (formData.category_id) {
         await api.patch(`/categories/${formData.category_id}/`, {
@@ -55,7 +56,21 @@ export default function CategoryPage() {
       fetchCategories(`/categories/?page=${currentPage}`);
       setFormData({ category_id: null, name: '', description: '' });
     } catch (error) {
-      setMessage({ type: 'error', text: 'Có lỗi xảy ra khi lưu' });
+        console.log("Full Error Object:", error); // Xem cấu trúc error
+        console.log("Data từ Backend:", error.response?.data); // Xem nội dung lỗi
+
+      if (error.response && error.response.data) {
+        const serverErrors = error.response.data;
+
+        // Cách lấy lỗi linh hoạt:
+        if (serverErrors.name) {
+          // Lấy chuỗi 'category with this name already exists.'
+          setMessage({ type: 'error', text: serverErrors.name[0] });
+        } else {
+          setMessage({ type: 'error', text: "Có lỗi xảy ra, vui lòng thử lại." });
+        }
+
+      }
     }
   };
 
@@ -64,7 +79,7 @@ export default function CategoryPage() {
     try {
       await api.delete(`/categories/${category_id}/`);
       setMessage({ type: 'success', text: 'Xóa thành công' });
-      fetchCategories('`/categories/?page=${currentPage}`');
+      fetchCategories(`/categories/?page=${currentPage}`);
     } catch (error) {
       setMessage({ type: 'error', text: 'Không thể xóa' });
     }
@@ -76,6 +91,12 @@ export default function CategoryPage() {
         QUẢN LÝ DANH MỤC SÁCH
       </h2>
 
+        {message.text && (
+          <div className={`alert ${message.type === 'success' ? 'alert-success' : 'alert-danger'} alert-dismissible fade show`} role="alert">
+            <strong>{message.type === 'success' ? 'Thành công!' : 'Lỗi!'}</strong> {message.text}
+            <button type="button" className="btn-close" onClick={() => setMessage({type: '', text: ''})}></button>
+          </div>
+        )}
       {loading ? (
         <p>Đang tải...</p>
       ) : (
