@@ -3,11 +3,9 @@ from rest_framework import viewsets, status, generics, parsers, mixins
 from rest_framework.decorators import action
 from rest_framework.response import Response
 from rest_framework.permissions import IsAuthenticated, AllowAny, IsAuthenticatedOrReadOnly, SAFE_METHODS
-from rest_framework.views import APIView
 from rest_framework.authtoken.models import Token
 from django.db.models import Count, F
 
-from . import permissions
 from .models import Category, Book, BorrowRecord, BorrowRule, Reservation
 from .serializers import (
     UserSerializer, RegisterSerializer, LoginSerializer, UserProfileUpdateSerializer, ChangePasswordSerializer,
@@ -26,7 +24,6 @@ User = get_user_model()
 
 
 # --- NHÓM 1: AUTHENTICATION & PROFILE ---
-
 class RegisterAPIView(generics.CreateAPIView):
     queryset = User.objects.all()
     serializer_class = RegisterSerializer
@@ -34,10 +31,19 @@ class RegisterAPIView(generics.CreateAPIView):
 
 
 # 2. VIEWSET QUẢN LÝ USER (Đăng nhập, Profile)
-class UserViewSet(viewsets.GenericViewSet):
+class UserViewSet(mixins.ListModelMixin, viewsets.GenericViewSet):
     parser_classes = [parsers.MultiPartParser, parsers.FormParser, parsers.JSONParser]
 
+    def get_queryset(self):
+        queryset = User.objects.all()
+        username = self.request.query_params.get('username', '').strip()
+        if username:
+            queryset = queryset.filter(username__iexact=username, role='READER')
+        return queryset
+
     def get_permissions(self):
+        if self.action == 'list':
+            return [IsLibrarianOrAdmin()]  # Chỉ thủ thư mới được tìm user
         if self.action == 'create':
             return [AllowAny()]
         return [IsAuthenticated()]
@@ -52,7 +58,6 @@ class UserViewSet(viewsets.GenericViewSet):
         return UserSerializer
 
     def create(self, request):
-        # 1. Ném data cho Serializer xử lý
         serializer = LoginSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         user = serializer.validated_data['user']
@@ -84,7 +89,7 @@ class CategoryViewSet(viewsets.ModelViewSet):
     queryset = Category.objects.all()
     serializer_class = CategorySerializer
 
-    def get_permissions(self): # Chuyển thành hàm của class, không lồng class nữa
+    def get_permissions(self):
         if self.request.method in SAFE_METHODS:
             return [AllowAny()]
         return [IsAdminOnly()]
@@ -108,8 +113,8 @@ class BookViewSet(viewsets.ModelViewSet):
 
 
 # --- NHÓM 3: CIRCULATION API ---
-class BorrowRecordViewSet(mixins.ListModelMixin,       # Giữ lại GET /borrow-records/
-                          mixins.RetrieveModelMixin,   # Giữ lại GET /borrow-records/{id}/
+class BorrowRecordViewSet(mixins.ListModelMixin,
+                          mixins.RetrieveModelMixin,
                           viewsets.GenericViewSet):
     permission_classes = [IsOwnerOrLibrarianOrAdmin]
 
@@ -125,8 +130,6 @@ class BorrowRecordViewSet(mixins.ListModelMixin,       # Giữ lại GET /borrow
     def get_queryset(self):
         user = self.request.user
         queryset = BorrowRecord.objects.all()
-
-        # Độc giả chỉ thấy phiếu của mình
         if getattr(user, 'role', '') == 'READER':
             queryset = queryset.filter(reader=user)
 
@@ -164,7 +167,6 @@ class BorrowRecordViewSet(mixins.ListModelMixin,       # Giữ lại GET /borrow
             "message": "Yêu cầu mượn sách thành công, chờ thủ thư duyệt.",
             "record_id": record.record_id
         }, status=status.HTTP_201_CREATED)
-
 
 class ReservationViewSet(mixins.ListModelMixin,  # GET
                          mixins.CreateModelMixin,  # POST
@@ -223,7 +225,6 @@ class BorrowRuleAPIView(generics.RetrieveUpdateAPIView):
         })
         return obj
 
-
 class MostBorrowedAPIView(generics.ListAPIView):
     permission_classes = [IsAuthenticated]
     serializer_class = MostBorrowedSerializer
@@ -236,7 +237,6 @@ class MostBorrowedAPIView(generics.ListAPIView):
             .annotate(borrow_count=Count('record_id'))
             .order_by('-borrow_count')[:5]
         )
-
 
 class OverdueBooksAPIView(generics.ListAPIView):
     permission_classes = [IsAuthenticated]
@@ -251,8 +251,6 @@ class OverdueBooksAPIView(generics.ListAPIView):
             reader_name=F('reader__full_name')
         )
         .values('book_title', 'reader_name', 'due_date'))
-
-
 
 class CurrentBorrowedAPIView(generics.ListAPIView):
     permission_classes = [IsAuthenticated]
