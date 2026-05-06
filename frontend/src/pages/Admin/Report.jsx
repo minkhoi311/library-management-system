@@ -21,8 +21,8 @@ export default function ReportPage() {
       ]);
 
       setMostBorrowed(res1.data);
-      setOverdue(res2.data.results);
-      setCurrentBorrowed(res3.data.results);
+      setOverdue(res2.data);
+      setCurrentBorrowed(res3.data);
     } catch (error) {
       console.error("Lỗi load report:", error.response?.data || error);
     } finally {

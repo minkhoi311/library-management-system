@@ -8,7 +8,6 @@ import ProtectedRoute from './components/Auth/ProtectedRoute';
 
 // --- LAYOUT ---
 import ScrollToTopButton from './components/Layout/ScrollToTopButton';
-import LibrarianTerminal from './pages/librarian/LibrarianTerminal';
 
 // --- PUBLIC PAGES ---
 import Home from './pages/Home';
@@ -24,6 +23,11 @@ import ChangePassword from './pages/ChangePassword';
 
 // --- ADMIN / LIBRARIAN PAGES ---
 import DashboardHome from './pages/Admin/DashboardHome';
+import AdminProfile from './pages/Admin/AdminProfile';
+
+import CheckIn from "./pages/librarian/CheckIn";
+import CheckOut from "./pages/librarian/CheckOut";
+
 import BorrowRuleConfig from './pages/Admin/BorrowRules';
 import CategoryPage from './pages/Admin/CategoryManagement';
 import ReportPage from './pages/Admin/Report';
@@ -72,20 +76,24 @@ function App() {
             <Route path="borrow-rules" element={<BorrowRuleConfig />} />
             <Route path="categories" element={<CategoryPage />} />
             <Route path="reports" element={<ReportPage />} />
+            <Route path="profile" element={<AdminProfile />} />
           </Route>
 
           {/* =========================================
-              4. ROUTES LIBRARIAN (Dùng DashboardHome làm gốc)
+              4. ROUTES LIBRARIAN 
           ========================================= */}
-
-          <Route path="*" element={<Navigate to="/" replace />} />
-        <Route path="/librarian/terminal" element={<LibrarianTerminal />} />
+        
           <Route path="/librarian" element={
             <ProtectedRoute allowedRoles={['LIBRARIAN']}>
               <DashboardHome /> 
             </ProtectedRoute>
           }>
             <Route path="reservations" element={<ReservationPage />} />
+            <Route path="profile" element={<AdminProfile />} />
+
+            <Route path="check-in" element={<CheckIn />} />
+           <Route path="check-out" element={<CheckOut />} />
+
           </Route>
 
           {/* CATCH-ALL ROUTE */}

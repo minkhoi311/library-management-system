@@ -132,9 +132,10 @@ DATABASES = {
     'ENGINE': 'django.db.backends.mysql',
     'NAME': 'librarydb',
     'USER': 'root',
-    'PASSWORD': '', #có khác mật khẩu thì đổi
+    'PASSWORD': 'admin@123', #có khác mật khẩu thì đổi
     'HOST': 'localhost'
     }
+}
 
 
 # Password validation
