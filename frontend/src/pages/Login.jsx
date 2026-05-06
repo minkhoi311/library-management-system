@@ -136,20 +136,6 @@ export default function LoginPage() {
                 </span>
               </Form.Group>
 
-              {/* GHI NHỚ TÔI & QUÊN MẬT KHẨU */}
-              <div className="d-flex justify-content-between align-items-center mb-4">
-                <Form.Group controlId="rememberMe">
-                  <Form.Check 
-                    type="checkbox" 
-                    label="Ghi nhớ tôi" 
-                    className="text-secondary small" 
-                  />
-                </Form.Group>
-                
-                <Link className="text-decoration-none text-primary fw-bold small" to="/forgot-password">
-                  Quên mật khẩu?
-                </Link>
-              </div>
 
               {/* NÚT SUBMIT TÍCH HỢP SPINNER */}
               <Button 
