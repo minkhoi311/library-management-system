@@ -30,7 +30,6 @@ class RegisterAPIView(generics.CreateAPIView):
     permission_classes = [AllowAny]
 
 
-# 2. VIEWSET QUẢN LÝ USER (Đăng nhập, Profile)
 class UserViewSet(mixins.ListModelMixin, viewsets.GenericViewSet):
     parser_classes = [parsers.MultiPartParser, parsers.FormParser, parsers.JSONParser]
 
@@ -43,7 +42,7 @@ class UserViewSet(mixins.ListModelMixin, viewsets.GenericViewSet):
 
     def get_permissions(self):
         if self.action == 'list':
-            return [IsLibrarianOrAdmin()]  # Chỉ thủ thư mới được tìm user
+            return [IsLibrarianOrAdmin()]
         if self.action == 'create':
             return [AllowAny()]
         return [IsAuthenticated()]
@@ -84,6 +83,7 @@ class UserViewSet(mixins.ListModelMixin, viewsets.GenericViewSet):
         serializer.save()
         return Response({"message": "Thay đổi mật khẩu thành công!"}, status=status.HTTP_200_OK)
 
+
 # --- NHÓM 2: CATALOG API ---
 class CategoryViewSet(viewsets.ModelViewSet):
     queryset = Category.objects.all()
@@ -104,7 +104,6 @@ class BookViewSet(viewsets.ModelViewSet):
         queryset = super().get_queryset()
         title = self.request.query_params.get('title')
         category_id = self.request.query_params.get('category')
-
         if title:
             queryset = queryset.filter(title__icontains=title)
         if category_id:
@@ -132,11 +131,9 @@ class BorrowRecordViewSet(mixins.ListModelMixin,
         queryset = BorrowRecord.objects.all()
         if getattr(user, 'role', '') == 'READER':
             queryset = queryset.filter(reader=user)
-
         status_param = self.request.query_params.get('status')
         if status_param:
             queryset = queryset.filter(status=status_param)
-
         return queryset.order_by('-borrow_date')
 
     @action(detail=False, methods=['post'], url_path='out', permission_classes=[IsLibrarianOrAdmin])
@@ -162,24 +159,17 @@ class BorrowRecordViewSet(mixins.ListModelMixin,
         serializer = self.get_serializer(data=request.data, context={'request': request})
         serializer.is_valid(raise_exception=True)
         record = serializer.save()
-
         return Response({
             "message": "Yêu cầu mượn sách thành công, chờ thủ thư duyệt.",
             "record_id": record.record_id
         }, status=status.HTTP_201_CREATED)
 
 
-
+# --- SỬA LỖI TẠI ĐÂY ---
 class ReservationViewSet(mixins.ListModelMixin,
                          mixins.CreateModelMixin,
                          mixins.UpdateModelMixin,
                          mixins.DestroyModelMixin,
-=======
-class ReservationViewSet(mixins.ListModelMixin,  # GET
-                         mixins.CreateModelMixin,  # POST
-                         mixins.UpdateModelMixin,  # PATCH
-                         mixins.DestroyModelMixin,  # DELETE
-
                          viewsets.GenericViewSet):
     permission_classes = [IsOwnerOrLibrarianOrAdmin]
     http_method_names = ['get', 'post', 'patch', 'delete']
@@ -190,7 +180,6 @@ class ReservationViewSet(mixins.ListModelMixin,  # GET
             return Reservation.objects.none()
 
         queryset = Reservation.objects.all()
-
         is_staff = (
             getattr(user, 'role', '').upper() == 'LIBRARIAN' or 
             user.is_staff or 
@@ -200,7 +189,6 @@ class ReservationViewSet(mixins.ListModelMixin,  # GET
         if is_staff:
             return queryset.order_by('-reserve_date')
         
-        # Ép kiểu filter chặt chẽ nhất
         return queryset.filter(reader_id=user.pk).order_by('-reserve_date')
 
     def get_serializer_class(self):
@@ -252,8 +240,8 @@ class MostBorrowedAPIView(generics.ListAPIView):
     def get_queryset(self):
         return (
             BorrowRecord.objects
-            .annotate(book_title=F('book__title'))   # tạo alias book_title
-            .values('book_title')                    # lấy alias đó
+            .annotate(book_title=F('book__title'))
+            .values('book_title')
             .annotate(borrow_count=Count('record_id'))
             .order_by('-borrow_count')[:5]
         )

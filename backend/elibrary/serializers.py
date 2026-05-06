@@ -272,31 +272,29 @@ class UpdateReservationSerializer(serializers.ModelSerializer):
         fields = ['status']
 
     def validate(self, data):
-        # Lấy user từ context của request
+    # 1. Lấy thông tin cần thiết
         request = self.context.get('request')
         user = request.user
-        # 1. Kiểm tra quyền: Chỉ LIBRARIAN mới được sửa status
-        if getattr(user, 'role', '') != 'LIBRARIAN':
+        instance = self.instance  # Bản ghi Reservation hiện tại trong DB
+    
+    # Lấy giá trị status mới từ dữ liệu gửi lên (data)
+        new_status = data.get('status')
+
+    # 2. Kiểm tra quyền: Chỉ LIBRARIAN hoặc ADMIN mới được phép
+        if getattr(user, 'role', '') not in ['LIBRARIAN', 'ADMIN']:
             raise serializers.ValidationError("Chỉ thủ thư mới có quyền duyệt đơn.")
 
-
-        # Đổi thành FULFILLED thay vì READY_FOR_PICKUP
-        if value == 'FULFILLED':
-            if getattr(user, 'role', '') not in ['LIBRARIAN', 'ADMIN']:
-                raise serializers.ValidationError("Chỉ thủ thư mới có quyền duyệt đơn.")
+    # 3. Kiểm tra logic thay đổi trạng thái
+        if new_status == 'FULFILLED':
+        # Chỉ cho phép duyệt nếu trạng thái hiện tại là PENDING
             if instance.status != 'PENDING':
                 raise serializers.ValidationError("Chỉ có thể duyệt đơn đang chờ xử lý.")
         else:
+        # Nếu gửi lên một trạng thái khác không phải FULFILLED
             raise serializers.ValidationError("Trạng thái không hợp lệ.")
-        return value
 
-        # 2. Kiểm tra trạng thái hiện tại: Chỉ được duyệt đơn đang PENDING
-        # self.instance chính là bản ghi hiện tại trong Database
-        if self.instance.status != 'PENDING':
-            raise serializers.ValidationError("Chỉ có thể duyệt đơn đang chờ xử lý.")
-
+    # 4. Luôn phải trả về data (dictionary đã được kiểm tra)
         return data
-        #instance = self.instance
 
 
     def update(self, instance, validated_data):
