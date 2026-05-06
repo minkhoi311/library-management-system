@@ -144,6 +144,7 @@ class CategorySerializer(serializers.ModelSerializer):
         model = Category
         fields = '__all__'
 
+
 class BookSerializer(serializers.ModelSerializer):
     category_name = serializers.CharField(source='category.name', read_only=True)
     book_cover = serializers.SerializerMethodField()
@@ -379,6 +380,23 @@ class BorrowRuleSerializer(serializers.ModelSerializer):
         model = BorrowRule
         fields = '__all__'
         read_only_fields = ['admin']
+
+    def validate(self, data):
+        fields = [
+            'max_borrow_days',
+            'fine_per_day',
+            'max_renew_times',
+            'max_renew_days'
+        ]
+
+        for field in fields:
+            value = data.get(field)
+            if value is not None and value < 0:
+                raise serializers.ValidationError({
+                    field: "Không được nhập số âm."
+                })
+
+        return data
 
 
 
