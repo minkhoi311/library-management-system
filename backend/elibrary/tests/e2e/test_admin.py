@@ -52,10 +52,10 @@ class TestAdminAuth:
         login(fresh_driver, {"username": "wrong", "password": "wrong"})
         wait_text(fresh_driver, "Tên đăng nhập hoặc mật khẩu không đúng!")
 
-    # def test_logout(self, fresh_driver):
-    #     login_admin(fresh_driver)
-    #     fresh_driver.find_element(By.XPATH, "//button[contains(text(),'Đăng xuất')]").click()
-    #     WebDriverWait(fresh_driver, WAIT).until(EC.url_contains("/login"))
+    def test_logout(self, fresh_driver):
+        login_admin(fresh_driver)
+        fresh_driver.find_element(By.XPATH, "//button[contains(text(),'Đăng xuất')]").click()
+        WebDriverWait(fresh_driver, WAIT).until(EC.url_contains("/login"))
 
 
 # 2. ROLE ACCESS
