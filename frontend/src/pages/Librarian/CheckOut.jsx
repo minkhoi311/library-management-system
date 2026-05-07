@@ -59,8 +59,8 @@ const handleSubmit = async (e) => {
     setMsg({ text: '', type: '' });
     try {
         const payload = {
-                reader_id: userInfo.id, 
-                book_id: selectedBook.id
+                reader_id: userInfo.user_id, 
+                book_id: selectedBook.book_id
             };
             
             console.log("Dữ liệu gửi lên Backend:", payload); 
