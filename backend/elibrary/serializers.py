@@ -195,6 +195,7 @@ class RequestBorrowSerializer(serializers.Serializer):
             due_date=now + timedelta(days=max_days),
             status='UNBORROW'
         )
+        # Trừ số lượng sách trong kho
         book.avail_quantity -= 1
         book.save()
         return record
@@ -306,13 +307,9 @@ class CheckoutSerializer(serializers.Serializer):
     reader_id = serializers.IntegerField(required=True)
 
     def validate_book_id(self, value):
-        try:
-            book = Book.objects.get(pk=value)
-            if book.avail_quantity <= 0:
-                raise serializers.ValidationError("Sách này hiện đã hết trong kho.")
-            return value
-        except Book.DoesNotExist:
+        if not Book.objects.filter(pk=value).exists():
             raise serializers.ValidationError("Không tìm thấy sách với ID này.")
+        return value
 
     def validate_reader_id(self, value):
         try:
@@ -326,21 +323,29 @@ class CheckoutSerializer(serializers.Serializer):
     def create(self, validated_data):
         book = Book.objects.get(pk=validated_data['book_id'])
         reader = User.objects.get(pk=validated_data['reader_id'])
+
+        pending_record = BorrowRecord.objects.filter(
+            reader=reader,
+            book=book,
+            librarian__isnull=True,  # Chưa có thủ thư xử lý
+            status='UNBORROW'
+        ).first()
+        if not pending_record:
+            raise serializers.ValidationError({
+                "detail": "Độc giả chưa đặt trước cuốn sách này online. Hệ thống không hỗ trợ mượn trực tiếp."
+            })
+
+        now = timezone.now()
         rule = BorrowRule.objects.first()
         max_days = rule.max_borrow_days if rule else 14
-        now = timezone.now()
 
-        record = BorrowRecord.objects.create(
-            book=book,
-            reader=reader,
-            librarian=self.context['request'].user,
-            borrow_date=now,
-            due_date=now + timedelta(days=max_days),
-            status='BORROWED'
-        )
-        book.avail_quantity -= 1
-        book.save()
-        return record
+        pending_record.librarian = self.context['request'].user
+        pending_record.status = 'BORROWED'
+        pending_record.borrow_date = now
+        pending_record.due_date = now + timedelta(days=max_days)
+        pending_record.save()
+
+        return pending_record
 
 
 class CheckinSerializer(serializers.Serializer):
