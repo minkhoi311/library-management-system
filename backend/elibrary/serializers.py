@@ -199,8 +199,6 @@ class RequestBorrowSerializer(serializers.Serializer):
 
         return record
 
-
-# elibrary/serializers.py
     def validate(self, data):
         request = self.context.get('request')
         if not request:
@@ -227,15 +225,13 @@ class RequestBorrowSerializer(serializers.Serializer):
         return data
 
 class ReservationSerializer(serializers.ModelSerializer):
-    # Dùng ReadOnlyField để lấy đúng cái chúng ta muốn hiển thị
-    # và CHẶN đứng việc lồng các object phức tạp vào JSON
-    book = serializers.ReadOnlyField(source='book.title')
-    reader = serializers.ReadOnlyField(source='reader.username')
+    book_title = serializers.CharField(source='book.title', read_only=True)
+    reader_name = serializers.CharField(source='reader.full_name', read_only=True)
 
     class Meta:
         model = Reservation
-        # Chỉ lấy đúng 5 trường này, không thừa một chữ nào
-        fields = ['pk', 'book', 'reader', 'reserve_date', 'status']
+        fields = ['reservation_id', 'book_title', 'reader_name', 'reserve_date', 'status']
+
 
 # --- 2. POST /reservations/ (Độc giả tạo đơn) ---
 class CreateReservationSerializer(serializers.Serializer):
@@ -266,36 +262,23 @@ class CreateReservationSerializer(serializers.Serializer):
 
 # --- 3. PATCH /reservations/<id>/ (Thủ thư duyệt đơn) --- Chưa làm
 class UpdateReservationSerializer(serializers.ModelSerializer):
-    status = serializers.ChoiceField(choices=[('PENDING', 'Pending'), ('FULFILLED', 'Fulfilled')])
     class Meta:
         model = Reservation
         fields = ['status']
 
-    def validate(self, data):
-    # 1. Lấy thông tin cần thiết
-        request = self.context.get('request')
-        user = request.user
-        instance = self.instance  # Bản ghi Reservation hiện tại trong DB
-    
-    # Lấy giá trị status mới từ dữ liệu gửi lên (data)
-        new_status = data.get('status')
+    def validate_status(self, value):
+        user = self.context['request'].user
+        instance = self.instance
 
-    # 2. Kiểm tra quyền: Chỉ LIBRARIAN hoặc ADMIN mới được phép
-        if getattr(user, 'role', '') not in ['LIBRARIAN', 'ADMIN']:
-            raise serializers.ValidationError("Chỉ thủ thư mới có quyền duyệt đơn.")
-
-    # 3. Kiểm tra logic thay đổi trạng thái
-        if new_status == 'FULFILLED':
-        # Chỉ cho phép duyệt nếu trạng thái hiện tại là PENDING
+        # Đổi thành FULFILLED thay vì READY_FOR_PICKUP
+        if value == 'FULFILLED':
+            if getattr(user, 'role', '') not in ['LIBRARIAN', 'ADMIN']:
+                raise serializers.ValidationError("Chỉ thủ thư mới có quyền duyệt đơn.")
             if instance.status != 'PENDING':
                 raise serializers.ValidationError("Chỉ có thể duyệt đơn đang chờ xử lý.")
         else:
-        # Nếu gửi lên một trạng thái khác không phải FULFILLED
             raise serializers.ValidationError("Trạng thái không hợp lệ.")
-
-    # 4. Luôn phải trả về data (dictionary đã được kiểm tra)
-        return data
-
+        return value
 
     def update(self, instance, validated_data):
         instance.status = validated_data.get('status', instance.status)
@@ -324,37 +307,25 @@ class CheckoutSerializer(serializers.Serializer):
 
     def validate_book_id(self, value):
         try:
-
-            return Book.objects.get(pk=value) # Trả về luôn object thay vì ID để dùng ở create
-
             book = Book.objects.get(pk=value)
             if book.avail_quantity <= 0:
                 raise serializers.ValidationError("Sách này hiện đã hết trong kho.")
             return value
-
         except Book.DoesNotExist:
             raise serializers.ValidationError("Không tìm thấy sách với ID này.")
 
     def validate_reader_uuid(self, value):
         try:
-
-            user = User.objects.get(pk=value, role='READER') # Dùng pk để tránh lỗi user_id
-
             user = User.objects.get(pk=value, role='READER')
             if not user.is_active:
                 raise serializers.ValidationError("Tài khoản độc giả này đã bị khóa.")
-            return user # Trả về object
+            return value
         except User.DoesNotExist:
             raise serializers.ValidationError("Không tìm thấy độc giả hợp lệ.")
-        
+
     def create(self, validated_data):
-
-        book = validated_data['book_id']     # Lúc này đã là object Book
-        reader = validated_data['reader_uuid'] # Lúc này đã là object User
-
         book = Book.objects.get(pk=validated_data['book_id'])
         reader = User.objects.get(pk=validated_data['reader_uuid'])
-
         rule = BorrowRule.objects.first()
         max_days = rule.max_borrow_days if rule else 14
         now = timezone.now()
