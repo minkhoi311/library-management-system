@@ -149,7 +149,7 @@ class TestReservationAPI:
         assert res.status_code == 200
         data = res.data.get('results', res.data)
 
-        assert all(item.get('reader') == reader.username for item in data)
+        assert all(item.get('reader_name') == reader.full_name for item in data)
 
     def test_reader_can_cancel_pending(self, api_client, reader, pending_reservation):
         api_client.force_authenticate(user=reader)

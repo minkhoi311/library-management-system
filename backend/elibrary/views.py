@@ -182,7 +182,20 @@ class ReservationViewSet(mixins.ListModelMixin,  # GET
         if getattr(user, 'role', '') == 'READER':
             queryset = queryset.filter(reader=user)
         return queryset.order_by('-reserve_date')
+    # Trong backend/elibrary/views.py
+#my sua
+   # def get_queryset(self):
+    #    user = self.request.user
+     #   if not user.is_authenticated:
+       #     return Reservation.objects.none()
 
+        #if user.role in ['ADMIN', 'LIBRARIAN']:
+        #    # Dùng reservation_id thay vì id để tránh FieldError
+        #    return Reservation.objects.all().order_by('-reservation_id')
+        
+        # Reader chỉ thấy đơn của mình
+       # return Reservation.objects.filter(reader=user).order_by('-reservation_id')
+    
     def get_serializer_class(self):
         if self.action == 'create':
             return CreateReservationSerializer

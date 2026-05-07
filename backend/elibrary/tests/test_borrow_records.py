@@ -163,9 +163,9 @@ class TestCheckout:
         api_client.force_authenticate(user=librarian)
         res = api_client.post(
             '/borrow-records/out/',
-            {'book_id': book.pk, 'reader_uuid': reader.pk},
+            {'book_id': book.pk, 'reader_id': reader.pk}, # Đổi thành reader_id cho khớp Serializer
             format='json',
-        )
+)
         assert res.status_code == 201
         record = BorrowRecord.objects.get(pk=res.data['record_id'])
         assert record.status == 'BORROWED'
