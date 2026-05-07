@@ -56,6 +56,7 @@ REST_FRAMEWORK = {
     # 1. Cấu hình xác thực bằng OAuth2
     'DEFAULT_AUTHENTICATION_CLASSES': (
         'oauth2_provider.contrib.rest_framework.OAuth2Authentication',
+        'rest_framework.authentication.SessionAuthentication',#my them
     ),
     # 2. Cấu hình phân quyền
     'DEFAULT_PERMISSION_CLASSES': [
@@ -132,7 +133,15 @@ DATABASES = {
     'NAME': 'librarydb',
     'USER': 'root',
     'PASSWORD': 'admin@123', #có khác mật khẩu thì đổi
-    'HOST': 'localhost'
+    'HOST': 'localhost',
+    'OPTIONS': {
+            'charset': 'utf8mb4',
+            'init_command': "SET NAMES 'utf8mb4' COLLATE 'utf8mb4_unicode_ci', sql_mode='STRICT_TRANS_TABLES'",
+        },
+        'TEST': {
+            'CHARSET': 'utf8mb4',
+            'COLLATION': 'utf8mb4_unicode_ci',
+        },
     }
 }
 
