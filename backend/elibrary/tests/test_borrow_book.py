@@ -13,7 +13,7 @@ def user(db):
 @pytest.fixture
 def out_of_stock_book(db):
     return Book.objects.create(
-        title="Sách Hết Kho",
+        title="Sach het kho",
         avail_quantity=0,
         total_quantity=10
     )

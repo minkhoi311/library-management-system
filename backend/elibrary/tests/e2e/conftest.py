@@ -19,6 +19,10 @@ def make_driver(headless=False):
     opts.add_argument("--disable-dev-shm-usage")
     opts.add_argument("--window-size=1366,768")
     opts.add_argument("--lang=vi-VN")
+    # --- THÊM CÁC DÒNG NÀY ĐỂ CHẠY ỔN ĐỊNH HƠN ---
+    opts.add_argument("--disable-gpu")  # Vô hiệu hóa GPU (giảm lỗi render)
+    opts.add_argument("--ignore-certificate-errors") # Bỏ qua lỗi SSL nếu có
+    # --------------------------------------------
     opts.add_experimental_option(
         "prefs",
         {"profile.default_content_setting_values.notifications": 2}

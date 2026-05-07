@@ -1,12 +1,11 @@
 import pytest
 from rest_framework.test import APIClient
-from django.contrib.auth import get_user_model
-from elibrary.models import Book, Category, Publisher, BorrowRecord, BorrowRule, Reservation
 from django.utils import timezone
 from datetime import timedelta
+from django.contrib.auth import get_user_model
+from elibrary.models import Category, Publisher, Book, Author, BorrowRecord, BorrowRule, Reservation
 
 User = get_user_model()
-
 
 # ─────────────────────────────────────────────
 # HTTP CLIENT
@@ -16,54 +15,45 @@ User = get_user_model()
 def api_client():
     return APIClient()
 
-
 # ─────────────────────────────────────────────
 # USERS
 # ─────────────────────────────────────────────
 
 @pytest.fixture
-def reader(db):
-    return User.objects.create_user(
-        username='reader',
-        email='reader@test.com',
-        password='Pass123!',
-        role='READER',
-        is_active=True,
+def admin_user(db):
+    return User.objects.create_superuser(
+        username='admin', 
+        password='password123', 
+        email='admin@test.com',
+        role='ADMIN'
     )
 
+@pytest.fixture
+def reader(db):
+    return User.objects.create_user(
+        username='reader_test', 
+        password='password123',
+        email='reader@test.com',
+        role='READER'
+    )
 
 @pytest.fixture
 def reader_b(db):
     return User.objects.create_user(
-        username='reader_b',
+        username='reader_b', 
+        password='password123',
         email='reader_b@test.com',
-        password='Pass123!',
-        role='READER',
-        is_active=True,
+        role='READER'
     )
-
 
 @pytest.fixture
 def librarian(db):
     return User.objects.create_user(
-        username='librarian',
+        username='librarian_test', 
+        password='password123',
         email='librarian@test.com',
-        password='Pass123!',
-        role='LIBRARIAN',
-        is_active=True,
+        role='LIBRARIAN'
     )
-
-
-@pytest.fixture
-def admin_user(db):
-    return User.objects.create_user(
-        username='admin',
-        email='admin@test.com',
-        password='Pass123!',
-        role='ADMIN',
-        is_active=True,
-    )
-
 
 # ─────────────────────────────────────────────
 # CATALOG
@@ -71,38 +61,37 @@ def admin_user(db):
 
 @pytest.fixture
 def category(db):
-    return Category.objects.create(name="Fiction")
-
+    return Category.objects.create(name="Khoa học", description="Sách khoa học")
 
 @pytest.fixture
 def publisher(db):
-    return Publisher.objects.create(name="NXB Trẻ")
-
+    return Publisher.objects.create(name="NXB Trẻ", address="TP.HCM")
 
 @pytest.fixture
 def available_book(db, category, publisher):
     return Book.objects.create(
-        title="Sách Còn Hàng",
-        category=category,
-        publisher=publisher,
-        avail_quantity=5,
+        title="Sách còn hàng",
+        isbn="123456789",
+        published_year=2024,
         total_quantity=10,
+        avail_quantity=5,
+        category=category,
+        publisher=publisher
     )
-
 
 @pytest.fixture
 def out_of_stock_book(db, category, publisher):
     return Book.objects.create(
-        title="Sách Hết Kho",
+        title="Sách hết hàng",
+        isbn="999888777",
+        avail_quantity=0, 
+        total_quantity=5,
         category=category,
-        publisher=publisher,
-        avail_quantity=0,
-        total_quantity=10,
+        publisher=publisher
     )
 
-
 # ─────────────────────────────────────────────
-# BORROW RECORDS
+# BORROW RECORDS & RULES
 # ─────────────────────────────────────────────
 
 @pytest.fixture
@@ -118,7 +107,6 @@ def borrow_rule(db):
     )
     return rule
 
-
 @pytest.fixture
 def active_borrow_record(db, reader, librarian, available_book, borrow_rule):
     return BorrowRecord.objects.create(
@@ -129,7 +117,6 @@ def active_borrow_record(db, reader, librarian, available_book, borrow_rule):
         due_date=timezone.now() + timedelta(days=14),
         status='BORROWED',
     )
-
 
 @pytest.fixture
 def overdue_borrow_record(db, reader, librarian, available_book, borrow_rule):
@@ -142,7 +129,6 @@ def overdue_borrow_record(db, reader, librarian, available_book, borrow_rule):
         status='OVERDUE',
     )
 
-
 # ─────────────────────────────────────────────
 # RESERVATIONS
 # ─────────────────────────────────────────────
@@ -152,13 +138,15 @@ def pending_reservation(db, reader, out_of_stock_book):
     return Reservation.objects.create(
         reader=reader,
         book=out_of_stock_book,
-        status='PENDING',
+        status='PENDING'
     )
 
-#cloudinary
+# ─────────────────────────────────────────────
+# OTHERS
+# ─────────────────────────────────────────────
+
 @pytest.fixture
 def test_cloudinary(monkeypatch):
     def fake_upload(file):
         return {'secure_url': 'http://fake-image.png'}
-
     monkeypatch.setattr('cloudinary.uploader.upload', fake_upload)
