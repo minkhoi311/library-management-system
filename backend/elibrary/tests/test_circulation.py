@@ -28,31 +28,35 @@ class TestCheckoutAPI:
         )
         assert res.status_code == 403
 
-    # [CIRC-02] Thủ thư checkout hợp lệ → 201, tạo record BORROWED
+    # [CIRC-02] Thủ thư checkout hợp lệ → 201, cập nhật record thành BORROWED
     def test_librarian_checkout_success(self, api_client, librarian, reader, available_book, borrow_rule):
+        # Tạo UNBORROW record trước (reader đặt online)
+        unborrow = BorrowRecord.objects.create(
+            reader=reader, librarian=None, book=available_book,
+            borrow_date=timezone.now(),
+            due_date=timezone.now() + timedelta(days=14),
+            status='UNBORROW',
+        )
         api_client.force_authenticate(user=librarian)
-        qty_before = available_book.avail_quantity
         res = api_client.post(
             '/borrow-records/out/',
-            {'book_id': available_book.pk, 'reader_id': reader.pk},  # ← đổi
+            {'book_id': available_book.pk, 'reader_id': reader.pk},
             format='json',
         )
         assert res.status_code == 201
         assert 'record_id' in res.data
 
-        record = BorrowRecord.objects.get(pk=res.data['record_id'])
-        assert record.status == 'BORROWED'
-        assert record.librarian == librarian
+        unborrow.refresh_from_db()
+        assert unborrow.status == 'BORROWED'
+        assert unborrow.librarian == librarian
 
-        available_book.refresh_from_db()
-        assert available_book.avail_quantity == qty_before - 1
-
-    # [CIRC-03] Checkout sách hết kho → 400
-    def test_checkout_out_of_stock_book(self, api_client, librarian, reader, out_of_stock_book):
+    # [CIRC-03] Checkout khi reader chưa có đơn UNBORROW → 400
+    def test_checkout_without_unborrow_record_fails(self, api_client, librarian, reader, available_book, borrow_rule):
+        # Không tạo UNBORROW record → backend từ chối
         api_client.force_authenticate(user=librarian)
         res = api_client.post(
             '/borrow-records/out/',
-            {'book_id': out_of_stock_book.pk, 'reader_id': reader.pk},  # ← đổi
+            {'book_id': available_book.pk, 'reader_id': reader.pk},
             format='json',
         )
         assert res.status_code == 400
