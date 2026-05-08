@@ -13,11 +13,9 @@ User = get_user_model()
 
 # --- NHÓM 1: AUTHENTICATION & PROFILE ---
 class UserSerializer(serializers.ModelSerializer):
-    user_uuid = serializers.UUIDField(source='id', read_only=True)
-
     class Meta:
         model = User
-        fields = ['user_uuid', 'username', 'email', 'full_name', 'phone', 'role', 'is_active', 'avatar']
+        fields = ['user_id', 'username', 'email', 'full_name', 'phone', 'role', 'is_active', 'avatar']
 
 
 class RegisterSerializer(serializers.ModelSerializer):
@@ -44,7 +42,8 @@ class RegisterSerializer(serializers.ModelSerializer):
         return user
 
 class LoginSerializer(serializers.Serializer):
-    User = get_user_model()
+    username = serializers.CharField(required=True)
+    password = serializers.CharField(required=True, write_only=True)
 
     def validate(self, data):
         user = authenticate(
@@ -187,7 +186,7 @@ class RequestBorrowSerializer(serializers.Serializer):
         max_days = rule.max_borrow_days if rule else 14
         now = timezone.now()
 
-        # 1. Tạo record với trạng thái UNBORROW, librarian = None
+        # 1. Tạo record với trạng thái UNBORROW,
         record = BorrowRecord.objects.create(
             reader=user,
             librarian=None,
@@ -196,7 +195,9 @@ class RequestBorrowSerializer(serializers.Serializer):
             due_date=now + timedelta(days=max_days),
             status='UNBORROW'
         )
-
+        # Trừ số lượng sách trong kho
+        book.avail_quantity -= 1
+        book.save()
         return record
 
     def validate(self, data):
@@ -303,18 +304,14 @@ class BorrowRecordSerializer(serializers.ModelSerializer):
 
 class CheckoutSerializer(serializers.Serializer):
     book_id = serializers.IntegerField(required=True)
-    reader_uuid = serializers.UUIDField(required=True)
+    reader_id = serializers.IntegerField(required=True)
 
     def validate_book_id(self, value):
-        try:
-            book = Book.objects.get(pk=value)
-            if book.avail_quantity <= 0:
-                raise serializers.ValidationError("Sách này hiện đã hết trong kho.")
-            return value
-        except Book.DoesNotExist:
+        if not Book.objects.filter(pk=value).exists():
             raise serializers.ValidationError("Không tìm thấy sách với ID này.")
+        return value
 
-    def validate_reader_uuid(self, value):
+    def validate_reader_id(self, value):
         try:
             user = User.objects.get(pk=value, role='READER')
             if not user.is_active:
@@ -325,30 +322,37 @@ class CheckoutSerializer(serializers.Serializer):
 
     def create(self, validated_data):
         book = Book.objects.get(pk=validated_data['book_id'])
-        reader = User.objects.get(pk=validated_data['reader_uuid'])
+        reader = User.objects.get(pk=validated_data['reader_id'])
+
+        pending_record = BorrowRecord.objects.filter(
+            reader=reader,
+            book=book,
+            librarian__isnull=True,  # Chưa có thủ thư xử lý
+            status='UNBORROW'
+        ).first()
+        if not pending_record:
+            raise serializers.ValidationError({
+                "detail": "Độc giả chưa đặt trước cuốn sách này online. Hệ thống không hỗ trợ mượn trực tiếp."
+            })
+
+        now = timezone.now()
         rule = BorrowRule.objects.first()
         max_days = rule.max_borrow_days if rule else 14
-        now = timezone.now()
 
-        record = BorrowRecord.objects.create(
-            book=book,
-            reader=reader,
-            librarian=self.context['request'].user,  # Thủ thư đang thao tác
-            borrow_date=now,
-            due_date=now + timedelta(days=max_days),
-            status='BORROWED'
-        )
-        book.avail_quantity -= 1
-        book.save()
-        return record
+        pending_record.librarian = self.context['request'].user
+        pending_record.status = 'BORROWED'
+        pending_record.borrow_date = now
+        pending_record.due_date = now + timedelta(days=max_days)
+        pending_record.save()
+
+        return pending_record
 
 
 class CheckinSerializer(serializers.Serializer):
-    condition = serializers.ChoiceField(choices=['GOOD', 'DAMAGED', 'LOST'], required=True)
+    condition = serializers.ChoiceField(choices=['GOOD', 'WORN', 'DAMAGED'], required=True)
 
     def update(self, instance, validated_data):
-        from django.utils import timezone
-
+        condition = validated_data['condition']
         instance.status = 'RETURNED'
         instance.return_date = timezone.now()
         instance.save()
@@ -358,19 +362,26 @@ class CheckinSerializer(serializers.Serializer):
         book.avail_quantity += 1
         book.save()
 
-        # Tính phạt nếu trễ hạn
-        if instance.return_date > instance.due_date:
-            rule = BorrowRule.objects.first()
-            if rule:
-                overdue_days = (instance.return_date.date() - instance.due_date.date()).days
-                fine_amount = overdue_days * rule.fine_per_day
-                FineReceipt.objects.get_or_create(
-                    record=instance,
-                    defaults={
-                        'amount': fine_amount,
-                        'reason': f'Trả sách trễ {overdue_days} ngày'
-                    }
-                )
+        rule = BorrowRule.objects.first()
+        fine_amount = 0
+        reason_parts = []
+
+        if instance.return_date > instance.due_date and rule:
+            overdue_days = (instance.return_date.date() - instance.due_date.date()).days
+            fine_amount += overdue_days * rule.fine_per_day
+            reason_parts.append(f"Trả trễ {overdue_days} ngày")
+
+        DAMAGE_FINE = {'GOOD': 0, 'WORN': 10_000, 'DAMAGED': 50_000}
+        extra = DAMAGE_FINE.get(condition, 0)
+        if extra > 0:
+            fine_amount += extra
+            reason_parts.append(f"Tình trạng: {condition}")
+
+        if fine_amount > 0:
+            FineReceipt.objects.get_or_create(
+                record=instance,
+                defaults={'amount': fine_amount, 'reason': ' | '.join(reason_parts)}
+            )
         return instance
 
 
