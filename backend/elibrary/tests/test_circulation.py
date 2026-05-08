@@ -30,7 +30,6 @@ class TestCheckoutAPI:
 
     # [CIRC-02] Thủ thư checkout hợp lệ → 201, cập nhật record thành BORROWED
     def test_librarian_checkout_success(self, api_client, librarian, reader, available_book, borrow_rule):
-        # Tạo UNBORROW record trước (reader đặt online)
         unborrow = BorrowRecord.objects.create(
             reader=reader, librarian=None, book=available_book,
             borrow_date=timezone.now(),

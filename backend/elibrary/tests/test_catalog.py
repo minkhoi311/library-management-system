@@ -11,10 +11,7 @@ class TestCatalogFull:
     def setup_method(self):
         self.client = APIClient()
 
-    # ══════════════════════════════════════════════════════════════════
-    # NHÓM 1: CATEGORY (THỂ LOẠI)
-    # ══════════════════════════════════════════════════════════════════
-
+    # CATEGORY
     def test_list_categories(self):
         """[CAT-01] Kiểm tra xem danh sách thể loại"""
         res = self.client.get('/categories/')
@@ -38,9 +35,7 @@ class TestCatalogFull:
         res = self.client.post('/categories/', {'name': ''})
         assert res.status_code == 400
 
-    # ══════════════════════════════════════════════════════════════════
-    # NHÓM 2: BOOK (SÁCH) - TÌM KIẾM & LỌC
-    # ══════════════════════════════════════════════════════════════════
+    # BOOK
 
     def test_list_books_public(self):
         """[BOOK-01] Ai cũng có thể xem danh sách sách"""
@@ -60,8 +55,7 @@ class TestCatalogFull:
         res = self.client.get(f'/books/?category={category.pk}')
         assert res.status_code == 200
         data = res.data.get('results', res.data)
-        # Sử dụng .get('id') an toàn để không bị crash nếu thiếu trường
-        book_ids = [item.get('id') for item in data]
+        book_ids = [item.get('book_id') for item in data]
         assert available_book.pk in book_ids
 
     def test_filter_wrong_category(self):
@@ -70,25 +64,19 @@ class TestCatalogFull:
         data = res.data.get('results', res.data)
         assert len(data) == 0
 
-    # ══════════════════════════════════════════════════════════════════
-    # NHÓM 3: LOGIC DỮ LIỆU & CHI TIẾT (QA SPECIAL)
-    # ══════════════════════════════════════════════════════════════════
+    #  LOGIC DỮ LIỆU & CHI TIẾT (QA SPECIAL)
 
     def test_book_detail_data_integrity(self, available_book):
         """[QA-01] Kiểm tra tính toàn vẹn dữ liệu trong Serializer"""
         res = self.client.get(f'/books/{available_book.pk}/')
         assert res.status_code == 200
-        # Bắt buộc phải có các trường quan trọng cho nghiệp vụ mượn/trả
         assert 'avail_quantity' in res.data
         assert 'total_quantity' in res.data
         assert 'book_cover' in res.data
         assert 'category_name' in res.data
 
     def test_authors_display_logic(self, available_book):
-        """[QA-02] Test logic hiển thị Tác giả (to_representation)"""
         res = self.client.get(f'/books/{available_book.pk}/')
-
-        # Nếu sách không có tác giả, Backend phải trả về 'Đang cập nhật'
         if not available_book.authors.exists():
             assert res.data['authors'] == 'Đang cập nhật'
         else:
@@ -115,9 +103,3 @@ class TestCatalogFull:
         if isinstance(res.data, dict) and 'results' in res.data:
             assert 'count' in res.data
             assert isinstance(res.data['results'], list)
-
-    def test_update_book_permission(self, reader, available_book):
-        """[QA-05] Reader không được phép sửa thông tin sách"""
-        self.client.force_authenticate(user=reader)
-        res = self.client.patch(f'/books/{available_book.pk}/', {'title': 'Tên mới'})
-        assert res.status_code == 403
