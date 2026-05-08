@@ -116,8 +116,8 @@ class TestBorrowBookLogic:
 
         # default 14 ngày
         assert (obj.due_date - obj.borrow_date).days == 14
-    #Tạo request nhưng ko giảm kho
-    def test_request_does_not_reduce_stock(self, reader, available_book):
+    #Tạo request giảm kho
+    def test_request_reduce_stock(self, reader, available_book):
         qty_before = available_book.avail_quantity
 
         s = RequestBorrowSerializer(
@@ -129,7 +129,7 @@ class TestBorrowBookLogic:
         s.save()
 
         available_book.refresh_from_db()
-        assert available_book.avail_quantity == qty_before
+        assert available_book.avail_quantity == qty_before -1
 
     def test_missing_request_context(self, available_book):
         s = RequestBorrowSerializer(
