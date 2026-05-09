@@ -191,8 +191,10 @@ class ReservationViewSet(mixins.ListModelMixin,  # GET
         return ReservationSerializer
 
     def get_permissions(self):
-        if self.action in ['create', 'destroy']:
-            return [IsAuthenticated(), IsReaderOnly(), IsOwnerOrLibrarianOrAdmin()]
+        if self.action == 'create':
+            return [IsAuthenticated(), IsReaderOnly()]
+        elif self.action == 'destroy':
+            return [IsAuthenticated(), IsLibrarianOrAdmin()]
         elif self.action == 'partial_update':
             return [IsAuthenticated(), IsLibrarianOrAdmin()]
         return [IsAuthenticated(), IsOwnerOrLibrarianOrAdmin()]
