@@ -18,10 +18,14 @@ Hệ thống được thiết kế theo kiến trúc Client–Server phân tán.
 ### Yêu cầu- Python - 3.10 +
 ### Chạy Backend 
 #### 1. Tạo môi trường venv và active
+cd backend <br>
+python -m venv venv <br>
+Kích hoạt môi trường:  .\venv\Scripts\activate <br>
 #### 2. Cài thư viện và run
 cd backend <br>
 run_django.sh <br>
-<br>
+python import_data.py (để tạo database cho hệ thống) <br>
+Tạo applications cho Oauth2: BASE_URL + /o/applications <br>
 python manage.py runserver<br>
 (Chú ý setting database trong settings.py)
 ### Chạy Frontend (nếu dùng React) 
@@ -30,12 +34,13 @@ python manage.py runserver<br>
 #### 2. Cài dependencies và run
    cd frontend<br>
    npm install <br>
-   npm start (hoặc npm run dev nếu dùng Vite)
+   Vào file Login.jsx chỉnh sửa lại client_id và client_secret được tạo từ OAuth2
+   npm run dev (vite)
 ### Truy cập
-- Frontend: http://localhost:3000 (hoặc http://localhost:5173 nếu dùng Vite)
+- Frontend: http://localhost:5173 ( Vite)
 - Backend API: http://localhost:8080 
 ## Demo 
-[Link video demo hoặc screenshots] 
+https://docs.google.com/document/d/1rGhlnEHPmn9kOwm8-oNWuS4T278bOD-6bgn1ZoU5wrI
 ## Tài liệu
 - [Phân tích yêu cầu](docs/requirements.md) 
 - [Database Design](docs/database-design.md) 
