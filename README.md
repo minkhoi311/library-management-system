@@ -1,19 +1,43 @@
-# Tên dự án 
+# Hệ Thống Quản Lý Thư Viện
 ## Mô tả 
-[Mô ta ̉ ngắn gọn vê ̀ dự án] 
+Ứng dụng web Quản lý Thư viện được phát triển theo phương pháp Agile, có tích hợp chặt chẽ các hoạt động kiểm thử phần mềm như unit test, integration test và kiểm thử API nhằm đảm bảo chất lượng và độ ổn định của hệ thống. Hệ thống hỗ trợ các chức năng lõi như quản lý độc giả, danh mục sách, quy trình mượn/trả tài liệu và phân quyền người dùng (Độc giả, Thủ thư, Admin).
+
+Hệ thống được thiết kế theo kiến trúc Client–Server phân tán. Phần Backend được phát triển bằng Python Django (kết hợp Django REST Framework) đảm nhiệm việc xử lý logic nghiệp vụ, quản lý cơ sở dữ liệu và cung cấp các RESTful API cho hệ thống. Phần Frontend được xây dựng bằng React Native nhằm mang lại giao diện người dùng (UI) trực quan, xử lý các tương tác mượt mà và giao tiếp với Backend thông qua các HTTP requests.
 ## Thành viên nhóm 
-| MSSV | Họ tên | Vai trò |
-## Công nghệ sử dụng- Backend: Spring Boot - Frontend: React / Thymeleaf - Database: PostgreSQL - AI (nê ́u có): OpenAI API 
+| MSSV       | Họ tên                 | Vai trò                                |
+|------------|------------------------|----------------------------------------|
+| 2351050084 | Lê Minh Khôi           | Project Manager - Developer Backend    |
+| 2351050175 | Hà Nguyễn Minh Thư     | Developer Frontend                     |
+| 2251010013 | Nguyễn Đặng Ngọc Chi   | QA/Tester                              |
+| 1954052059 | Phạm Ngọc Mỹ           | Developer Backend                      |
+## Công nghệ sử dụng
+ - Backend: Python Django
+ - Frontend: React JS + Vite
+ - Database: MySql
 ## Cài đặt và chạy 
-### Yêu câ ̀u- Java 17+ - Node.js 18+ (nê ́u dùng React) - PostgreSQL 
+### Yêu cầu- Python - 3.10 +
 ### Chạy Backend 
-cd backend 
-./mvnw spring-boot:run 
-### Chạy Frontend (nê ́u dùng React) 
-cd frontend 
-npm install 
-npm start 
-### Truy cập- Frontend: http://localhost:3000 - Backend API: http://localhost:8080 
+#### 1. Tạo môi trường venv và active
+#### 2. Cài thư viện và run
+cd backend <br>
+run_django.sh <br>
+<br>
+python manage.py runserver<br>
+(Chú ý setting database trong settings.py)
+### Chạy Frontend (nếu dùng React) 
+#### 1. Cài Node.js# (phiên bản LTS, ví dụ 18 hoặc 20)
+   https://nodejs.org
+#### 2. Cài dependencies và run
+   cd frontend<br>
+   npm install <br>
+   npm start (hoặc npm run dev nếu dùng Vite)
+### Truy cập
+- Frontend: http://localhost:3000 (hoặc http://localhost:5173 nếu dùng Vite)
+- Backend API: http://localhost:8080 
 ## Demo 
 [Link video demo hoặc screenshots] 
-## Tài liệu- [Phân tích yêu câ ̀u](docs/requirements.md) - [Database Design](docs/database-design.md) - [Test Plan](docs/test-plan.md) - [API Documentation](docs/api-docs.md) 
+## Tài liệu
+- [Phân tích yêu cầu](docs/requirements.md) 
+- [Database Design](docs/database-design.md) 
+- [Test Plan](docs/test-plan.md) 
+- [API Documentation](docs/api-docs.md) 

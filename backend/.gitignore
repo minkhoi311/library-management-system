@@ -1,0 +1,22 @@
+# Default ignored files
+/shelf/
+/workspace.xml
+
+# Chặn tất cả thư mục __pycache__
+**/__pycache__/
+
+# Chặn các file compiled khác
+*.pyc
+*.pyo
+*.pyd
+
+# Virtual env
+venv/
+.env/
+
+# VSCode
+.vscode/
+
+# OS
+.DS_Store
+
