@@ -1,11 +1,11 @@
-# DATABASE DESIGN 
+# DATABASE DESIGN
 ## library-management-system
 
 # 1.  Data Entities
 
 Hệ thống quản lý thư viện bao gồm 10 thực thể dữ liệu chính phục vụ cho luồng nghiệp vụ của Độc giả, Thủ thư và Admin:
 
-* **User**: Lưu trữ thông tin tài khoản người dùng trong hệ thống. Phân biệt các vai trò (Độc giả, Thủ thư, Admin) thông qua phân quyền.
+* **User**: Lưu trữ thông tin tài khoản người dùng trong hệ thống. Phân biệt các vai trò (READER, LIBRARIAN, ADMIN) thông qua phân quyền.
 * **Book**: Lưu trữ thông tin chi tiết về các đầu sách hiện có trong thư viện.
 * **Category**: Phân loại sách theo các danh mục khác nhau giúp việc tìm kiếm dễ dàng hơn.
 * **Author**: Lưu trữ thông tin về các tác giả.
@@ -14,6 +14,8 @@ Hệ thống quản lý thư viện bao gồm 10 thực thể dữ liệu chính
 * **BorrowRecord**: Ghi nhận lịch sử mượn/trả sách, lưu vết độc giả nào mượn sách và thủ thư nào phụ trách check-in/check-out.
 * **Reservation**: Quản lý các yêu cầu đặt trước sách từ độc giả trong trường hợp sách đã được mượn hết.
 * **FineReceipt**: Lưu trữ thông tin các khoản phí phạt phát sinh (do trả quá hạn, làm hỏng sách...) và trạng thái thanh toán.
+* **BorrowRule**: Lưu trữ các quy định mượn sách của thư viện (số ngày mượn, phí phạt, số lần gia hạn). Đây là bảng cấu hình **singleton** (chỉ tồn tại một bản ghi duy nhất).
+
 ---
 
 # 2. Entity Attributes
@@ -82,12 +84,12 @@ Hệ thống quản lý thư viện bao gồm 10 thực thể dữ liệu chính
 | :--- | :--- | :--- | :--- |
 | `record_id` | INT | PK, Auto Increment | Mã phiếu mượn/trả |
 | `reader_id` | INT | FK | Tham chiếu `USER` (Độc giả thực hiện mượn) |
-| `librarian_id` | INT | FK | Tham chiếu `USER` (Thủ thư duyệt mượn) |
+| `librarian_id` | INT | FK (nullable) | Tham chiếu `USER` (Thủ thư duyệt mượn/trả) |
 | `book_id` | INT | FK | Tham chiếu `BOOK` (Cuốn sách được mượn) |
 | `borrow_date` | DATETIME | Not Null | Ngày giờ mượn sách |
 | `due_date` | DATETIME | Not Null | Ngày giờ hết hạn mượn |
-| `return_date` | DATETIME | | Ngày giờ trả sách thực tế (Bỏ trống nếu chưa trả) |
-| `status` | VARCHAR(20) | Not Null | Trạng thái (`BORROWED`, `RETURNED`, `OVERDUE`) |
+| `return_date` | DATETIME | (nullable) | Ngày giờ trả sách thực tế |
+| `status` | VARCHAR(20) | Not Null | Trạng thái (`UNBORROW`, `BORROWED`, `RETURNED`, `OVERDUE`) |
 
 ### 8. Bảng `RESERVATION` (Phiếu đặt trước)
 
@@ -96,27 +98,27 @@ Hệ thống quản lý thư viện bao gồm 10 thực thể dữ liệu chính
 | `reservation_id`| INT | PK, Auto Increment | Mã phiếu đặt trước |
 | `reader_id` | INT | FK | Tham chiếu `USER` (Độc giả đặt trước) |
 | `book_id` | INT | FK | Tham chiếu `BOOK` (Sách được đặt) |
+| `librarian_id` | INT | FK (nullable) | Tham chiếu `USER` (Thủ thư duyệt đơn) |
 | `reserve_date` | DATETIME | Default CURRENT_TIMESTAMP| Ngày giờ tạo yêu cầu đặt sách |
-| `status` | VARCHAR(20) | Not Null | Trạng thái (`PENDING`, `FULFILLED`, `CANCELED`) |
+| `status` | VARCHAR(20) | Not Null | Trạng thái (`PENDING`, `FULFILLED`) |
 
 ### 9. Bảng `FINE_RECEIPT` (Phiếu thu phạt)
 
 | Tên thuộc tính | Kiểu dữ liệu | Ràng buộc (Constraints) | Mô tả |
 | :--- | :--- | :--- | :--- |
 | `fine_id` | INT | PK, Auto Increment | Mã phiếu phạt |
-| `record_id` | INT | FK, Unique | Tham chiếu `BORROW_RECORD` (Mối quan hệ 1-1) |
+| `record_id` | INT | FK, Unique | Tham chiếu `BORROW_RECORD` (1-1) |
 | `amount` | DECIMAL(10,2)| Not Null | Số tiền phạt |
 | `reason` | VARCHAR(255) | | Lý do phạt (Ví dụ: Trễ hạn 3 ngày) |
 | `created_at` | DATETIME | Default CURRENT_TIMESTAMP| Ngày tạo phiếu phạt |
 | `status` | VARCHAR(20) | Not Null | Trạng thái (`UNPAID`, `PAID`) |
 
-### 10. Bảng `BORROWRULES` (Quy định mượn)
+### 10. Bảng `BORROWRULES` (Quy định mượn) 
 
 | Tên thuộc tính | Kiểu dữ liệu | Ràng buộc (Constraints) | Mô tả |
 | :--- | :--- | :--- | :--- |
 | `rule_id` | INT | PK, Auto Increment | Mã quy định |
-| `admin_id` | INT | FK, Unique | Tham chiếu `ADMIN` (Mối quan hệ 1-1) |
 | `max_borrow_days` | INT | Not Null | Số ngày tối đa được mượn sách |
-| `fine_per_day` |DECIMAL(10,2) | | Tiền phạt mỗi ngày nếu trả trễ |
+| `fine_per_day` | DECIMAL(10,2) | | Tiền phạt mỗi ngày nếu trả trễ |
 | `max_renew_times` | INT | Not Null | Số lần tối đa được gia hạn sách |
 | `max_renew_days` | INT | Not Null | Số ngày tối đa cho mỗi lần gia hạn |

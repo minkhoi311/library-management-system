@@ -10,24 +10,26 @@
 ---
 
 ### 1. Module Authentication & User Profile (Tối mật)
-
 * **POST** `/auth/register/`
-  * **Mục đích:** Đăng ký tài khoản Độc giả mới (Role mặc định là READER).
+  * **Mục đích:** Đăng ký tài khoản Độc giả mới (role mặc định là READER).
   * **Payload (JSON):** `email`, `username`, `password`.
   * **Quyền:** Public.
 
-* **GET** `/user/current-user/`
-  * **Mục đích:** Lấy thông tin chi tiết của user đang đăng nhập.
-  * **Quyền:** Đã đăng nhập.
-  * **Response Mẫu (200 OK):**
+* **POST** `/users/`   **← (đăng nhập và lấy token)**
+  * **Mục đích:** Đăng nhập và nhận **auth token** (cùng cơ chế token của DRF).
+  * **Payload (JSON):** `username`, `password`.
+  * **Response mẫu (200 OK):**
     ```json
     {
-      "user_uuid": "a1b2c3d4-...",
-      "username": "nguyenvana",
-      "email": "vana@example.com",
-      "full_name": "Nguyễn Văn A",
-      "role": "READER",
-      "avatar": "[https://res.cloudinary.com/](https://res.cloudinary.com/)..."
+      "token": "9944b09199c62bcf9418ad8e0dde4e6c3f1e4ecf",
+      "user": {
+        "user_id": 1,
+        "username": "nguyenvana",
+        "email": "vana@example.com",
+        "full_name": "Nguyễn Văn A",
+        "role": "READER",
+        "avatar": null
+      }
     }
     ```
 
@@ -40,11 +42,6 @@
   * **Mục đích:** Thay đổi mật khẩu người dùng.
   * **Payload:** `old_password`, `new_password`.
   * **Quyền:** Đã đăng nhập.
-
-* **PATCH** `/admin/users/<user_uuid>/status/`
-  * **Mục đích:** Khóa hoặc mở khóa tài khoản Độc giả.
-  * **Payload (JSON):** `is_active` (boolean).
-  * **Quyền:** Chỉ ADMIN / LIBRARIAN.
 
 ---
 
@@ -107,19 +104,29 @@
 
 * **POST** `/borrow-records/out/`
   * **Mục đích:** Thủ thư làm thủ tục cho mượn sách (Check-out).
-  * **Payload (JSON):** `book_id`, `reader_uuid` (Thủ thư quét thẻ để lấy UUID của Độc giả).
+  * **Payload (JSON):** `book_id`, `reader_id` (Thủ thư quét thẻ để lấy ID của Độc giả).
+  * **Quyền:** Chỉ LIBRARIAN.
+
+* **POST** `/borrow-records/request-borrow/`
+  * **Mục đích:** Reader làm thủ tục mượn sách.
+  * **Payload (JSON):** `book_id`, `reader_id`
+  * **Quyền:** Chỉ Reader.
+
+* **GET** `/borrow-records/<record_id>/in/`
+  * **Mục đích:** Thủ thư lấy các các borrow-records của reader
+  * **Payload (JSON):** `book_id`, `reader_id`, `librarian_id`
   * **Quyền:** Chỉ LIBRARIAN.
 
 * **PUT** `/borrow-records/<record_id>/in/`
   * **Mục đích:** Thủ thư làm thủ tục nhận trả sách (Check-in). Tự động sinh khoản phạt nếu trễ hạn.
-  * **Payload (JSON):** `condition` (GOOD, DAMAGED, LOST).
+  * **Payload (JSON):** `condition`
   * **Quyền:** Chỉ LIBRARIAN.
 
 ---
 
 ### 4. Module Reservation (Đặt trước Sách)
 
-* **POST** `/reservations/<book_id>
+* **POST** `/reservations/
   * **Mục đích:** Độc giả đặt trước sách (chỉ được phép khi sách hết tồn kho).
   * **Payload (JSON):** `book_id`.
   * **Quyền:** Chỉ READER.
@@ -128,39 +135,18 @@
   * **Mục đích:** Lấy danh sách yêu cầu đặt trước.
   * **Quyền:** READER / LIBRARIAN.
 
-* **PATCH** `/reservations/<reservation_id>/cancel/`
-  * **Mục đích:** Độc giả tự hủy yêu cầu đặt trước.
-  * **Quyền:** Chỉ READER (Chủ sở hữu request).
+* **PATCH** `/reservations/<reservation_id>`
+  * **Mục đích:** Thủ thư xác nhận đã có sách cho người đặt (Trạng thái -> `FULFILLED`).
+  * **Quyền:** Chỉ LIBRARIAN.
 
-* **PATCH** `/reservations/<reservation_id>/process/`
-  * **Mục đích:** Thủ thư xác nhận đã có sách cho người đặt (Trạng thái -> `READY_FOR_PICKUP`).
+* * **DELETE** `/reservations/<reservation_id>`
+  * **Mục đích:** Hủy một yêu cầu đặt trước.
   * **Quyền:** Chỉ LIBRARIAN.
 
 ---
 
-### 5. Module Fines & Payments (Phí Phạt & Thanh Toán Online)
 
-* **GET** `/fines/`
-  * **Mục đích:** Xem danh sách khoản phạt.
-  * **Quyền:** READER / LIBRARIAN.
-
-* **POST** `/fines/current-user/pay/`
-  * **Mục đích:** Độc giả tạo yêu cầu thanh toán qua ví điện tử.
-  * **Payload (JSON):** `fine_id` (tùy chọn, nếu rỗng sẽ thanh toán tổng nợ), `method` (VNPAY, MOMO).
-  * **Response:** URL chuyển hướng đến cổng thanh toán.
-  * **Quyền:** Chỉ READER.
-
-* **POST** `/payments/webhook/`
-  * **Mục đích:** Nhận IPN từ VNPAY/Momo để cập nhật trạng thái đã thanh toán.
-  * **Quyền:** Public.
-
-* **POST** `/fines/<fine_id>/confirm-cash/`
-  * **Mục đích:** Thủ thư xác nhận độc giả đã nộp tiền mặt.
-  * **Quyền:** Chỉ LIBRARIAN.
-
----
-
-### 6. Module System Rules & Statistics (Cấu hình & Báo cáo)
+### 5. Module System Rules & Statistics (Cấu hình & Báo cáo)
 
 * **GET** `/rules/`
   * **Mục đích:** Xem cấu hình quy định (số ngày mượn, phí phạt).
@@ -171,7 +157,7 @@
   * **Payload (JSON):** `max_borrow_days`, `fine_per_day`, v.v.
   * **Quyền:** Chỉ ADMIN.
 
-* **GET** `/stats/reports/`
+* **GET** `/stats/reports/ / /stats/most-borrowed/ /stats/overdue-books/ |`
   * **Mục đích:** Xem báo cáo thống kê.
   * **Query Params:** `?type=hot_books|overdue_readers`
-  * **Quyền:** ADMIN / LIBRARIAN.
+  * **Quyền:** ADMIN 

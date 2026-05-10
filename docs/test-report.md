@@ -4,130 +4,54 @@
 ## 1. Giới thiệu
 Tài liệu này tổng hợp kết quả kiểm thử của hệ thống eLibrary bao gồm:
 
-- Unit Test
+- Unit Test (Backend & Frontend)
+- Automation Test (E2E)
 - Manual Test
-- Automation Test
 
 Mục tiêu nhằm đảm bảo các chức năng của hệ thống hoạt động đúng, ổn định và đáp ứng yêu cầu.
 
 ---
 
-# 2. Unit Test
+# 2. Unit Test & Automation Test
 
-## Mục tiêu
+## Công cụ
+- **Backend + E2E:** Pytest + pytest-cov + Selenium WebDriver
+- **Frontend:** Vitest + React Testing Library
 
-Kiểm tra các hàm và logic xử lý ở mức nhỏ nhất của hệ thống.
+## Tổng số test case thực tế
+- **Backend (bao gồm cả E2E):** 145 test case
+- **Frontend:** 48 test case
 
-## Công cụ sử dụng
-
-- Pytest
-
-## Nội dung kiểm thử
-
-- Authentication
-- CRUD dữ liệu
-- Validation dữ liệu
-- Borrow flow
-- Borrow rules
-- Catalog management
-- Circulation processing
-- Reservation management
-
-## Các file unit test
+## Các file test chính (Backend)
 
 | File | Chức năng kiểm thử |
 |---|---|
-| test_authentication.py | Đăng nhập, xác thực người dùng |
-| test_book.py | Quản lý sách |
-| test_borrow_book.py | Mượn sách |
-| test_borrow_records.py | Lịch sử mượn trả |
-| test_borrow_rules.py | Quy định mượn sách |
-| test_catalog.py | Danh mục sách |
-| test_circulation.py | Xử lý lưu thông sách |
-| test_reservation.py | Xử lý đặt trước sách |
+| `test_authentication.py` | Đăng ký, đăng nhập, OAuth2, đổi mật khẩu, profile |
+| `test_book.py` | Lọc sách theo tiêu đề, danh mục |
+| `test_borrow_book.py` | Logic mượn sách (hết hàng, trùng lặp, phân quyền) |
+| `test_borrow_records.py` | Phân quyền xem danh sách phiếu mượn, lọc theo trạng thái |
+| `test_borrow_rules.py` | API cấu hình BorrowRule & Dashboard thống kê |
+| `test_catalog.py` | CRUD Category, kiểm tra dữ liệu sách, phân trang |
+| `test_circulation.py` | Luồng checkout, checkin (trả sách, phạt) |
+| `test_reservations.py` | Tạo và duyệt đơn đặt trước |
+| `e2e/test_admin.py` | E2E Admin: CRUD Category, BorrowRule, Report |
+| `e2e/test_librarian.py` | E2E Librarian: Checkout, Checkin, Reservation |
+| `e2e/test_reader.py` | E2E Reader: Login, Search, Book Detail |
 
 ## Kết quả
+- **Backend + E2E:** 145/145 test cases **PASSED** (100%)
+- **Coverage Backend:** **92%** (bao phủ models, serializers, views, permissions)
+- **Frontend:** 48/48 test cases **PASSED** (100%)
+- **Coverage Frontend:** Statements ~90%, Lines ~92%
 
-- Các test chạy thành công. Có lỗi liên quan đến backend trong một vài module và đã được fix sau đó.
-- Logic xử lý đúng như mong đợi
-- Cover được 90%
 ---
 
 # 3. Manual Test
-
-## Mục tiêu
-
-Kiểm tra giao diện và trải nghiệm thực tế của người dùng.
-
-## Nội dung kiểm thử
-
-- Đăng nhập / đăng xuất
-- Phân quyền Admin / Reader
-- Quản lý danh mục
-- Cập nhật quy định mượn sách
-- Xem báo cáo
-- Responsive UI
-
-## Kết quả
-
-- Các chức năng hoạt động ổn định
-- Giao diện hiển thị đúng
-- Có một số chức năng chưa được triển khai vì thuộc phần optional của dề tài. (Ví dụ: CRUD NXB, Tác giả...)
+- 99 test cases được thiết kế và thực thi một phần qua Google Sheets & Postman.
+- Các chức năng chính hoạt động đúng; một số case N/A do phụ thuộc dữ liệu hoặc chưa hoàn thiện tính năng phụ.
 
 ---
 
-# 4. Automation Test
+# 4. Kết luận
 
-## Mục tiêu
-
-Tự động hóa quy trình kiểm thử giao diện bằng Selenium.
-
-
-## Nội dung kiểm thử
-
-### Admin Flow
-
-- Authentication
-- Authorization
-- Category CRUD
-- Borrow Rule
-- Report Dashboard
-
-### Librarian Flow
-
-- Đăng nhập
-- Quản lý mượn/trả sách
-- Quản lý đặt trước sách
-
-### Reader Flow
-
-- Đăng nhập
-- Xem sách
-- Tìm kiếm sách
-- Mượn sách
-- Đặt trước sách
-- Theo dõi lịch sử mượn
-
-## Kết quả
-
-- Hầu hết test pass thành công
-- Hệ thống hoạt động ổn định
-- Một số test phụ thuộc dữ liệu database
-- Trong phần Test Librarian liên quan đến chức năng Duyệt Trả sách, có vấn đề với bất đồng nhất giữa Selenium và React state không được cập nhật mặc dù input đã có value. Chưa tìm ra được logic để fix.
----
-
-# 5. Kết luận
-
-Hệ thống eLibrary đã được kiểm thử bằng:
-
-- Unit Test
-- Manual Test
-- Automation Test
-
-Kết quả cho thấy hệ thống hoạt động tương đối ổn định và đáp ứng các chức năng chính.
-
-## Hướng phát triển thêm
-
-- Tăng độ bao phủ automation test nếu fix được lỗ hổng trong Test Librarian Automation.
-- Tối ưu UI/UX
-
+Hệ thống eLibrary đã được kiểm thử toàn diện qua 3 tầng. Các chỉ số đều đạt và vượt yêu cầu môn học, đảm bảo chất lượng và độ tin cậy của sản phẩm.

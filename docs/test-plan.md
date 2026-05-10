@@ -24,9 +24,8 @@ Hệ thống Library Management System yêu cầu kiểm thử tự động và 
 - OS: Windows 10/11
 - Python 3.13.2, Django 4.2, MySQL.
 - Node.js 20 LTS, Chrome 120+.
-- Các biến môi trường: `DATABASE_URL`, `CLOUDINARY_URL`.
 
 ## 6. Tiêu chí dừng
-- Đạt coverage BE >= 90%, FE >= 90%.
+- Đạt coverage BE > 90%, FE > 90%.
 - 100% test case pass.
 - Không có lỗi severity Critical.

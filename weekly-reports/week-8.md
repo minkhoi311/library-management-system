@@ -8,7 +8,7 @@
 |------------|------|-----------|----------------|
 | Lê Minh Khôi | 2351050084 | Thêm tính năng đổi mật khẩu, hoành thành chức năng reservation | [216712a] (https://github.com/minkhoi311/library-management-system/commit/216712a2556d380e9743a38f074d7926ed4e9f29) |
 | Hà Nguyễn Minh Thư | 2351050175 | Nâng cấp phần test unit code | [fa50e23] (https://github.com/minkhoi311/library-management-system/commit/fa50e23110a2c7e9cdbb5873bdbf420416bb5751) |
-| Nguyễn Đặng Ngọc Chi | 2251010013 | Thêm unit test phần catalog | []() |
+| Nguyễn Đặng Ngọc Chi | 2251010013 | Thêm unit test phần catalog | [35663b1](https://github.com/minkhoi311/library-management-system/commit/35663b11bb779d7e2b4c3f2bc9adf28dcae42173) |
 | Phạm Ngọc Mỹ | 1954052059 | Thêm unit test phần reservations và mượn sách | [5db6ab6] (https://github.com/minkhoi311/library-management-system/commit/5db6ab675e0e9d722154aca494465c380679a8ec) |
 
 

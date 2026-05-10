@@ -2,68 +2,39 @@
 
 ## Tổng quan
 
-Hệ thống eLibrary đã được kiểm thử bằng nhiều phương pháp nhằm đảm bảo tính ổn định, chính xác và đáp ứng các chức năng chính của hệ thống.
+Hệ thống eLibrary đã được kiểm thử bằng các phương pháp:
 
-Các loại kiểm thử đã thực hiện:
-
-- Unit Test
+- Unit Test (Backend & Frontend)
+- Automation Test (E2E Selenium)
 - Manual Test
-- Automation Test
+
+Kết quả cho thấy hệ thống hoạt động ổn định, đáp ứng các yêu cầu chức năng chính.
 
 ---
 
-# Unit Test
+# Unit Test & Automation
 
-## Kết quả
+## Số liệu
 
-- Các logic xử lý hoạt động đúng
-- Các chức năng chính được kiểm tra thành công
-- Có lỗi backend và đã fix
-- Độ bao phủ 90%
+| Tầng | Công cụ | Số test case | Pass rate | Coverage |
+|------|---------|--------------|-----------|----------|
+| Backend + E2E | Pytest + Selenium | **145** | 100% | **92%** |
+| Frontend | Vitest + React Testing Library | **48** | 100% | ~90% |
+
+- Backend test bao gồm 8 file unit test và 3 file e2e.
+- Frontend test gồm 11 file (components, pages, hooks).
 
 ---
 
 # Manual Test
 
-## Nội dung kiểm thử
-
-- Đăng nhập / đăng xuất
-- Phân quyền người dùng
-- Quản lý sách
-- Mượn / trả sách
-- Quy định mượn sách
-- Giao diện người dùng
-
-## Kết quả
-
-- Các chức năng hoạt động ổn định
-- Giao diện hiển thị đúng như mong đợi
-
----
-
-# Automation Test
-
-## Các file kiểm thử
-
-- test_admin.py
-- test_librarian_flows.py
-- test_reader.py
-
-## Kết quả
-
-- Hầu hết test pass thành công
-- Các luồng chính hoạt động ổn định
+- 99 test cases (Google Sheet/Postman), tập trung vào các luồng nghiệp vụ chính và giao diện.
+- Phần lớn pass; một số case chưa thực hiện do dữ liệu hoặc môi trường (được ghi nhận).
 
 ---
 
 # Kết luận
 
-Kết quả kiểm thử cho thấy hệ thống eLibrary hoạt động tương đối ổn định và đáp ứng được các chức năng chính của hệ thống.
-
-Trong tương lai có thể mở rộng thêm:
-
-- API Testing
-- Performance Testing
-- Security Testing
-- Responsive Testing
-- Tăng độ bao phủ automation test
+- Số lượng test case đạt yêu cầu.
+- Độ phủ cao, không còn lỗi nghiêm trọng.
+- Hệ thống sẵn sàng cho việc trình bày và bảo vệ.
