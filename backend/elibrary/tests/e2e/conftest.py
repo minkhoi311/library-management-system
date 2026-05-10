@@ -49,7 +49,6 @@ def make_driver(headless=False):
 
 
 
-
 # --- Fixtures ---
 
 @pytest.fixture(scope="function")
@@ -57,55 +56,3 @@ def fresh_driver():
     d = make_driver(headless=False)
     yield d
     d.quit()
-
-
-@pytest.fixture
-def mock_pending_order(db):  # Fixture 'db' cho phép ghi vào database test
-    rule = BorrowRule.objects.first()
-    max_days = rule.max_borrow_days if rule else 14
-    now = timezone.now()
-    try:
-        # 1. Tạo hoặc lấy một Độc giả giả lập
-        reader, _ = User.objects.get_or_create(
-            username="reader_test",
-            defaults={"password": "123"}
-        )
-
-        # 2. Tạo hoặc lấy một cuốn Sách giả lập (Quan trọng để không bị Skip)
-        book, _ = Book.objects.get_or_create(
-            title="Clean Code - Test Edition",
-            defaults={
-                "isbn": "978-0132350884",
-                "avail_quantity" :1
-            }
-        )
-
-        # 3. Tạo đơn mượn giả lập với trạng thái phù hợp giao diện
-        record = BorrowRecord.objects.create(
-            reader=reader,
-            book=book,
-            borrow_date=now,
-            due_date=now + timedelta(days=max_days),
-            status='UNBORROW'
-        )
-
-        print(f"--- Đã tạo đơn mượn giả ID: {record.record_id} ---")
-        yield record
-
-        # 4. Dọn dẹp sau khi test xong
-        record.delete()
-    except Exception as e:
-        pytest.fail(f"Lỗi khi thiết lập dữ liệu giả: {e}")
-
-@pytest.fixture
-def mock_pending_reservation(db, reader, available_book):
-    """
-    Tạo một đơn đặt trước giả lập với trạng thái PENDING
-    để dùng trong test ReservationPage.
-    """
-    reservation = Reservation.objects.create(
-        reader=reader,
-        book=available_book,
-        status="PENDING"
-    )
-    return reservation

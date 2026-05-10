@@ -13,7 +13,7 @@ from selenium.webdriver.support import expected_conditions as EC
 BASE_URL = "http://localhost:5173"
 WAIT = 10
 
-ADMIN = {"username": "admin", "password": "123"}
+ADMIN = {"username": "admin", "password": "Admin@123"}
 READER = {"username": "docgia_2", "password": "123456"}
 
 def login(driver, user): #login cho bất kỳ user

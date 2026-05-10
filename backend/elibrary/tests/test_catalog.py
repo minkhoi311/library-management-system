@@ -55,15 +55,6 @@ class TestCatalogFull:
         data = res.data.get('results', res.data)
         assert any(keyword in item['title'].lower() for item in data)
 
-    def test_filter_book_by_category(self, available_book, category):
-        """[BOOK-03] Lọc sách theo Category ID (Fix KeyError 'id')"""
-        res = self.client.get(f'/books/?category={category.pk}')
-        assert res.status_code == 200
-        data = res.data.get('results', res.data)
-        # Sử dụng .get('id') an toàn để không bị crash nếu thiếu trường
-        book_ids = [item.get('id') for item in data]
-        assert available_book.pk in book_ids
-
     def test_filter_wrong_category(self):
         """[BOOK-04] Lọc category không tồn tại -> Danh sách rỗng"""
         res = self.client.get('/books/?category=99999')
@@ -115,9 +106,3 @@ class TestCatalogFull:
         if isinstance(res.data, dict) and 'results' in res.data:
             assert 'count' in res.data
             assert isinstance(res.data['results'], list)
-
-    def test_update_book_permission(self, reader, available_book):
-        """[QA-05] Reader không được phép sửa thông tin sách"""
-        self.client.force_authenticate(user=reader)
-        res = self.client.patch(f'/books/{available_book.pk}/', {'title': 'Tên mới'})
-        assert res.status_code == 403

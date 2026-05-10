@@ -86,7 +86,7 @@ class UserViewSet(mixins.ListModelMixin, viewsets.GenericViewSet):
 
 # --- NHÓM 2: CATALOG API ---
 class CategoryViewSet(viewsets.ModelViewSet):
-    queryset = Category.objects.all()
+    queryset = Category.objects.all().order_by('pk')
     serializer_class = CategorySerializer
 
     def get_permissions(self):

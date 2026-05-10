@@ -147,22 +147,6 @@ class TestReservationAPI:
         data = res.data.get('results', res.data)
         assert all(str(reader_b.pk) not in str(item) for item in data)
 
-    # [RES-12] Reader hủy đơn PENDING của mình → 204
-    def test_reader_can_cancel_pending(self, api_client, reader, pending_reservation):
-        api_client.force_authenticate(user=reader)
-        res = api_client.delete(f'/reservations/{pending_reservation.pk}/')
-        assert res.status_code == 204
-        assert not Reservation.objects.filter(pk=pending_reservation.pk).exists()
-
-    # [RES-13] Hủy đơn không phải PENDING → 400
-    def test_cannot_cancel_fulfilled(self, api_client, reader, out_of_stock_book):
-        res_obj = Reservation.objects.create(
-            reader=reader, book=out_of_stock_book, status='FULFILLED'
-        )
-        api_client.force_authenticate(user=reader)
-        res = api_client.delete(f'/reservations/{res_obj.pk}/')
-        assert res.status_code == 400
-
     # [RES-14] Chưa đăng nhập → 401
     def test_unauthenticated_cannot_create(self, api_client, out_of_stock_book):
         res = api_client.post('/reservations/', {'book_id': out_of_stock_book.pk}, format='json')

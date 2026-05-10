@@ -1,5 +1,6 @@
 import os
 import django
+from django.utils import timezone
 
 # 1. Trỏ đường dẫn đến file settings.py của dự án
 # Lưu ý: Thay 'tên_project.settings' bằng tên thư mục chứa file settings.py của bạn.
@@ -491,10 +492,13 @@ borrows = [
     (60, '2026-03-10 17:30:14.815048', '2026-03-24 17:30:14.815048', None, 'BORROWED', 83, 2, 10),
     (68, '2026-04-14 06:51:12.451942', '2026-04-29 06:51:12.451942', None, 'UNBORROW', 2, None, 4),
 ]
+
+
 def parse_dt(s):
     if s is None:
         return None
-    return datetime.datetime.strptime(s, '%Y-%m-%d %H:%M:%S.%f')
+    naive_dt = datetime.datetime.strptime(s, '%Y-%m-%d %H:%M:%S.%f')
+    return timezone.make_aware(naive_dt)
 
 for rec_id, borrow_date, due_date, return_date, status, book_id, lib_id, reader_id in borrows:
     BorrowRecord.objects.get_or_create(

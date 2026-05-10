@@ -8,7 +8,7 @@ BASE_URL = "http://localhost:5173"
 WAIT = 10
 
 # ─── Thông tin tài khoản test (tạo sẵn trong DB) ──────────────────────────
-READER = {"username": "docgia_1", "password": "1234"}
+READER = {"username": "docgia_1", "password": "123456"}
 
 
 # ─── Helper chung ─────────────────────────────────────────────────────────
@@ -172,8 +172,10 @@ class TestBookDetail:
         # Truy cập thẳng bằng ID sách có sẵn (thay book_id=1 theo DB test)
         fresh_driver.get(f"{BASE_URL}/book/1")
         WebDriverWait(fresh_driver, WAIT).until(
-            EC.presence_of_element_located((By.TAG_NAME, "body"))
+            lambda driver: "ĐẶT MƯỢN SÁCH" in driver.find_element(By.TAG_NAME, "body").text or
+                           "ĐẶT TRƯỚC SÁCH" in driver.find_element(By.TAG_NAME, "body").text
         )
+
         page_text = fresh_driver.find_element(By.TAG_NAME, "body").text
         # Nếu còn sách → có nút ĐẶT MƯỢN, nếu hết → có nút ĐẶT TRƯỚC
         assert "ĐẶT MƯỢN SÁCH" in page_text or "ĐẶT TRƯỚC SÁCH" in page_text

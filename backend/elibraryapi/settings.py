@@ -180,8 +180,8 @@ STATIC_URL = 'static/'
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
-client_id = "tjNGztWsDC24CnZb3RyjlE3YZ5lxkCFZPNdMcmz6"
-client_secret = "kcnZwseWpnxBVzvLI2Ey732YLyUxZmfPbnA4V4ukiMpt0GBt7KpHVK3nddsM9pgG9OSBxT1NopuhCLBWjJmugbV0qGI1WU2FoZRafUDfIDvZ8fEQ4Mesalhk2rWoXHVx"
+client_id = "mKbsY0meMgJrRXBUZ7PDag5TqHSyxAz8YKlqw5XH"
+client_secret = "7zVwrVtiXVyNsFpDCH08EBJXy1yixM2uonlK4sJQgBl2am0ZQC0tNgg9ToKOyZrTh2jiO8iUAEO3Dgr9xpFqrowkuaaiaHeCXmasRaPGv6vYXAdtdCvtF5eXWC5WIAcK"
 #my sua
 SWAGGER_USE_COMPAT_RENDERERS = False
 LOGGING = {
